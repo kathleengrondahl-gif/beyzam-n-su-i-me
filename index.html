@@ -2,8 +2,14 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PURE — Saf. Kristal. Zamanında.</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PURE" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -693,6 +699,80 @@
     .btn-timer-sec:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.3); }
     .btn-timer-sec.granted { border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7; }
 
+    /* Quiet Hours & iOS/Android Mobile Push Row */
+    .schedule-bar {
+      margin-top: 13px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .schedule-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .schedule-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #6ee7b7;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .schedule-badge.quiet {
+      color: #fbbf24;
+    }
+
+    .schedule-hint {
+      font-size: 0.69rem;
+      color: var(--text-dim);
+    }
+
+    .schedule-selects {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .hour-select {
+      background: rgba(10, 16, 26, 0.9);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .ios-install-guide {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 0.73rem;
+      line-height: 1.48;
+      color: #e0f6ff;
+      display: none;
+    }
+
+    .ios-install-guide.show {
+      display: block;
+    }
+
     /* Footer Spec Comparison Strip */
     .spec-footer {
       position: relative;
@@ -979,10 +1059,27 @@
               </div>
             </div>
 
+            <div class="schedule-bar">
+              <div class="schedule-info">
+                <div class="schedule-badge" id="schedule-badge">🟢 Aktif Pencere · 13:00–23:00</div>
+                <div class="schedule-hint" id="schedule-hint">23:00 sonrası sessiz mod · 13:00’da otomatik başlar</div>
+              </div>
+              <div class="schedule-selects" aria-label="Bildirim saat aralığı">
+                <select class="hour-select" id="select-start-hour" title="Başlangıç saati"></select>
+                <span>–</span>
+                <select class="hour-select" id="select-end-hour" title="Sessiz başlangıç saati"></select>
+              </div>
+            </div>
+
+            <div class="ios-install-guide" id="ios-install-guide">
+              <strong>📱 iPhone (iOS) Bildirim Kurulumu:</strong> Safari’de alttaki <strong>Paylaş (⬆️)</strong> simgesine dokun → <strong>“Ana Ekrana Ekle”</strong> → Ana ekrandaki <strong>PURE</strong> ikonundan açıp <strong>Mobil Bildirim Aç</strong> butonuna bas.
+            </div>
+
             <div class="timer-controls">
               <button class="btn-timer-main" id="btn-timer-toggle" type="button">Sayacı Başlat</button>
               <button class="btn-timer-sec" id="btn-timer-reset" type="button">Sıfırla</button>
-              <button class="btn-timer-sec" id="btn-notif-perm" type="button">Bildirim Aç</button>
+              <button class="btn-timer-sec" id="btn-notif-perm" type="button">📱 Mobil Bildirim Aç</button>
+              <button class="btn-timer-sec" id="btn-push-test" type="button" title="Sunucudan gerçek iOS/Android Push testi gönder">🔔 Push Testi</button>
               <button class="btn-timer-sec" id="btn-sound-test" type="button">💧 Ses</button>
             </div>
           </div>
@@ -1036,16 +1133,33 @@
     const state = {
       intakeMl: saved && typeof saved.intakeMl === 'number' ? saved.intakeMl : 1250,
       flavor: saved && FLAVORS[saved.flavor] ? saved.flavor : 'pure',
+      startHour: saved && typeof saved.startHour === 'number' ? saved.startHour : 13,
+      endHour: saved && typeof saved.endHour === 'number' ? saved.endHour : 23,
       soundEnabled: true,
       timerDuration: 3600,
       timerRemaining: 3600,
       timerRunning: false,
       timerIntervalId: null,
       cinemaMode: 'keyframes',
+      pushEndpoint: null,
+      swRegistration: null,
     };
 
     function persist() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ intakeMl: state.intakeMl, flavor: state.flavor })); } catch {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          intakeMl: state.intakeMl,
+          flavor: state.flavor,
+          startHour: state.startHour,
+          endHour: state.endHour,
+        }));
+      } catch {}
+    }
+
+    function isWithinActiveWindow(hour, startHour = state.startHour, endHour = state.endHour) {
+      if (startHour === endHour) return true;
+      if (startHour < endHour) return hour >= startHour && hour < endHour;
+      return hour >= startHour || hour < endHour;
     }
 
     /* =========================================================================
@@ -1899,6 +2013,7 @@
       state.intakeMl = Math.min(5000, state.intakeMl + ml);
       persist();
       renderHydrationUI();
+      syncPushPreferences();
       kickFluid(ml >= 500 ? 1.65 : 1.25, ml >= 500 ? 1.45 : 1.1, 0.665, 0.40);
       playWaterDrop('splash');
       showToast(`+${ml} ml eklendi · ${state.intakeMl} / ${DAILY_GOAL} ml`);
@@ -1937,59 +2052,276 @@
       if (state.soundEnabled) playWaterDrop('single');
     });
 
-    // Countdown Reminder Timer + Notifications
+    // Countdown Reminder Timer + iOS/Android PWA Web Push + 13:00–23:00 Quiet Hours
     const timerDisplay = document.getElementById('timer-display');
     const timerStatusText = document.getElementById('timer-status-text');
     const btnTimerToggle = document.getElementById('btn-timer-toggle');
     const btnTimerReset = document.getElementById('btn-timer-reset');
     const btnNotifPerm = document.getElementById('btn-notif-perm');
+    const btnPushTest = document.getElementById('btn-push-test');
     const btnSoundTest = document.getElementById('btn-sound-test');
     const notifStateLabel = document.getElementById('notif-state-label');
+    const scheduleBadge = document.getElementById('schedule-badge');
+    const scheduleHint = document.getElementById('schedule-hint');
+    const selectStartHour = document.getElementById('select-start-hour');
+    const selectEndHour = document.getElementById('select-end-hour');
+    const iosInstallGuide = document.getElementById('ios-install-guide');
+
+    const userTimezone = (() => {
+      try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul'; }
+      catch { return 'Europe/Istanbul'; }
+    })();
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalonePWA = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
+    if (isIOS && !isStandalonePWA) {
+      iosInstallGuide.classList.add('show');
+    }
+
+    // Populate 00:00..23:00 hour selects (default: 13:00 start -> 23:00 quiet)
+    for (let h = 0; h < 24; h++) {
+      const label = `${String(h).padStart(2, '0')}:00`;
+      const optS = new Option(label, String(h), h === state.startHour, h === state.startHour);
+      const optE = new Option(label, String(h), h === state.endHour, h === state.endHour);
+      selectStartHour.add(optS);
+      selectEndHour.add(optE);
+    }
+
+    function formatHour(h) {
+      return `${String(h).padStart(2, '0')}:00`;
+    }
+
+    function renderScheduleStatus() {
+      const nowH = new Date().getHours();
+      const active = isWithinActiveWindow(nowH, state.startHour, state.endHour);
+      const winStr = `${formatHour(state.startHour)}–${formatHour(state.endHour)}`;
+
+      if (active) {
+        scheduleBadge.textContent = `🟢 Aktif Saat · ${winStr}`;
+        scheduleBadge.classList.remove('quiet');
+        scheduleHint.textContent = `${formatHour(state.endHour)} sonrası otomatik sessize geçer (${userTimezone})`;
+      } else {
+        scheduleBadge.textContent = `🌙 Sessiz Mod · ${formatHour(state.endHour)}–${formatHour(state.startHour)}`;
+        scheduleBadge.classList.add('quiet');
+        scheduleHint.textContent = `Bildirimler durduruldu — ${formatHour(state.startHour)} itibarıyla başlayacak`;
+      }
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      const output = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; i++) output[i] = rawData.charCodeAt(i);
+      return output;
+    }
+
+    async function syncPushPreferences() {
+      if (!state.pushEndpoint) return;
+      try {
+        await fetch('/api/push/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            endpoint: state.pushEndpoint,
+            intervalMinutes: Math.max(1, Math.round(state.timerDuration / 60)),
+            startHour: state.startHour,
+            endHour: state.endHour,
+            timezone: userTimezone,
+            intakeMl: state.intakeMl,
+            enabled: true,
+          }),
+        });
+      } catch {}
+    }
+
+    async function initServiceWorkerAndPush() {
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.register('/sw.js');
+        state.swRegistration = reg;
+
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          if (event.data && event.data.type === 'QUICK_ADD') {
+            addWater(Number(event.data.ml) || 250);
+          }
+        });
+
+        if (reg.pushManager) {
+          const existing = await reg.pushManager.getSubscription();
+          if (existing) {
+            state.pushEndpoint = existing.endpoint;
+            await fetch('/api/push/subscribe', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                subscription: existing.toJSON(),
+                intervalMinutes: Math.max(1, Math.round(state.timerDuration / 60)),
+                startHour: state.startHour,
+                endHour: state.endHour,
+                timezone: userTimezone,
+                intakeMl: state.intakeMl,
+                goalMl: DAILY_GOAL,
+                enabled: true,
+              }),
+            }).catch(() => {});
+          }
+        }
+      } catch {}
+      updateNotifUI();
+    }
+
+    async function enableMobilePush() {
+      if (isIOS && !isStandalonePWA) {
+        iosInstallGuide.classList.add('show');
+        showToast('iPhone için önce Paylaş → Ana Ekrana Ekle yapıp oradan aç!', false, 5500);
+        return;
+      }
+
+      if (typeof Notification === 'undefined') {
+        showToast('Bu tarayıcı bildirim API desteklemiyor');
+        return;
+      }
+
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        updateNotifUI();
+        showToast('Bildirim izni verilmedi (tarayıcı ayarlarından açabilirsin)');
+        return;
+      }
+
+      try {
+        const reg = state.swRegistration || (await navigator.serviceWorker.register('/sw.js'));
+        state.swRegistration = reg;
+        await navigator.serviceWorker.ready;
+
+        if ('PushManager' in window && reg.pushManager) {
+          const keyRes = await fetch(`/api/push/public-key?tz=${encodeURIComponent(userTimezone)}`);
+          if (keyRes.ok) {
+            const { publicKey } = await keyRes.json();
+            let sub = await reg.pushManager.getSubscription();
+            if (!sub) {
+              sub = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(publicKey),
+              });
+            }
+            state.pushEndpoint = sub.endpoint;
+            await fetch('/api/push/subscribe', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                subscription: sub.toJSON(),
+                intervalMinutes: Math.max(1, Math.round(state.timerDuration / 60)),
+                startHour: state.startHour,
+                endHour: state.endHour,
+                timezone: userTimezone,
+                intakeMl: state.intakeMl,
+                goalMl: DAILY_GOAL,
+                enabled: true,
+              }),
+            });
+            showToast(`📱 Mobil arka plan bildirimi aktif (${formatHour(state.startHour)}–${formatHour(state.endHour)})!`, false, 4500);
+          }
+        } else {
+          showToast(`Bildirimler aktif (${formatHour(state.startHour)}–${formatHour(state.endHour)})!`);
+        }
+      } catch (err) {
+        showToast(`Yerel bildirim aktif (Push için HTTPS gerekir: ${err.message})`);
+      }
+
+      updateNotifUI();
+    }
 
     function formatTime(sec) {
       return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
     }
 
     function updateNotifUI() {
+      renderScheduleStatus();
+      if (isIOS && !isStandalonePWA) {
+        notifStateLabel.textContent = 'iOS: Ana Ekrana Ekle gerekli';
+        btnNotifPerm.textContent = '📱 iOS Kurulumu';
+        return;
+      }
       if (typeof Notification === 'undefined') {
         notifStateLabel.textContent = 'Site içi bildirim';
         btnNotifPerm.textContent = 'Desteksiz';
         btnNotifPerm.disabled = true;
         return;
       }
-      if (Notification.permission === 'granted') {
+      if (state.pushEndpoint && Notification.permission === 'granted') {
+        notifStateLabel.textContent = `Arka Plan Push Aktif (${formatHour(state.startHour)}–${formatHour(state.endHour)})`;
+        btnNotifPerm.textContent = '📱 Push Aktif ✓';
+        btnNotifPerm.classList.add('granted');
+      } else if (Notification.permission === 'granted') {
         notifStateLabel.textContent = 'Tarayıcı bildirimi aktif';
         btnNotifPerm.textContent = 'Bildirim ✓';
         btnNotifPerm.classList.add('granted');
       } else if (Notification.permission === 'denied') {
-        notifStateLabel.textContent = 'Site içi bildirim aktif';
-        btnNotifPerm.textContent = 'Kapalı';
+        notifStateLabel.textContent = 'Bildirim engelli';
+        btnNotifPerm.textContent = 'Bildirim Kapalı';
       } else {
-        notifStateLabel.textContent = 'İzin bekliyor';
-        btnNotifPerm.textContent = 'Bildirim Aç';
+        notifStateLabel.textContent = `İzin bekliyor (${formatHour(state.startHour)}–${formatHour(state.endHour)})`;
+        btnNotifPerm.textContent = '📱 Mobil Bildirim Aç';
       }
     }
 
     function fireReminder() {
+      // Strictly respect Quiet Hours (default: NO notifications/sound between 23:00 and 12:59!)
+      const nowH = new Date().getHours();
+      if (!isWithinActiveWindow(nowH, state.startHour, state.endHour)) {
+        renderScheduleStatus();
+        showToast(`🌙 Sessiz saatte (${formatHour(state.endHour)}–${formatHour(state.startHour)}) — bildirim ${formatHour(state.startHour)}’da başlar.`, false, 4500);
+        return;
+      }
+
       playWaterDrop('reminder');
       kickFluid(1.5, 1.35, 0.665, 0.40);
       showToast('Su İçme Zamanı! Bir bardak saf su ile tazelen.', true, 8000);
+
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        try {
-          new Notification('PURE · Su İçme Zamanı 💧', {
-            body: `Günlük ilerlemen: ${state.intakeMl} / ${DAILY_GOAL} ml. Şimdi 250 ml su iç.`,
-          });
-        } catch {}
+        const payload = {
+          title: 'PURE · Su İçme Zamanı 💧',
+          body: `Günlük ilerlemen: ${state.intakeMl} / ${DAILY_GOAL} ml. Şimdi 250 ml su iç.`,
+        };
+        if (state.swRegistration && state.swRegistration.active) {
+          state.swRegistration.active.postMessage({ type: 'SHOW_LOCAL_NOTIFICATION', payload });
+        } else {
+          try { new Notification(payload.title, { body: payload.body }); } catch {}
+        }
       }
     }
 
     function renderTimer() {
       timerDisplay.textContent = formatTime(state.timerRemaining);
       btnTimerToggle.textContent = state.timerRunning ? 'Duraklat' : 'Sayacı Başlat';
+      const active = isWithinActiveWindow(new Date().getHours(), state.startHour, state.endHour);
       timerStatusText.textContent = state.timerRunning
-        ? 'Aktif döngü çalışıyor — süre bitince su sesiyle hatırlatır'
-        : 'Sonraki su hatırlatması için hazır';
+        ? (active
+            ? `Aktif döngü çalışıyor (${formatHour(state.startHour)}–${formatHour(state.endHour)})`
+            : `🌙 Sessiz mod (${formatHour(state.endHour)}–${formatHour(state.startHour)}) · ${formatHour(state.startHour)}’da bildirim gönderir`)
+        : `Aktif pencere: ${formatHour(state.startHour)}–${formatHour(state.endHour)} arası`;
     }
+
+    selectStartHour.addEventListener('change', () => {
+      state.startHour = Number(selectStartHour.value);
+      persist();
+      renderScheduleStatus();
+      renderTimer();
+      syncPushPreferences();
+      showToast(`Aktif pencere güncellendi: ${formatHour(state.startHour)}–${formatHour(state.endHour)}`);
+    });
+
+    selectEndHour.addEventListener('change', () => {
+      state.endHour = Number(selectEndHour.value);
+      persist();
+      renderScheduleStatus();
+      renderTimer();
+      syncPushPreferences();
+      showToast(`Sessiz saat başlangıcı: ${formatHour(state.endHour)}`);
+    });
 
     btnTimerToggle.addEventListener('click', () => {
       ensureAudioCtx();
@@ -2025,14 +2357,32 @@
         state.timerRemaining = s;
         document.querySelectorAll('.preset-pill').forEach((x) => x.classList.toggle('active', x === p));
         renderTimer();
+        syncPushPreferences();
       });
     });
 
-    btnNotifPerm.addEventListener('click', async () => {
-      if (typeof Notification === 'undefined') return;
-      try { await Notification.requestPermission(); } catch {}
-      updateNotifUI();
-      if (Notification.permission === 'granted') showToast('Tarayıcı bildirimleri etkinleştirildi');
+    btnNotifPerm.addEventListener('click', enableMobilePush);
+
+    btnPushTest.addEventListener('click', async () => {
+      if (!state.pushEndpoint) {
+        await enableMobilePush();
+        if (!state.pushEndpoint) return;
+      }
+      try {
+        const res = await fetch('/api/push/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint: state.pushEndpoint, respectQuietHours: false }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showToast('🔔 Sunucudan gerçek Push bildirimi gönderildi!');
+        } else {
+          showToast(`Push hatası: ${data.error || 'Bilinmeyen hata'}`);
+        }
+      } catch {
+        showToast('Push sunucusuna ulaşılamadı');
+      }
     });
 
     btnSoundTest.addEventListener('click', () => {
@@ -2040,10 +2390,23 @@
       kickFluid(1.1, 1.0, 0.665, 0.40);
     });
 
+    // Support tapping "+250 ml İçtim" directly from lockscreen notification!
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('quickAdd')) {
+      const qml = Number(urlParams.get('quickAdd'));
+      if (qml > 0 && qml <= 1000) {
+        setTimeout(() => addWater(qml), 500);
+      }
+      window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+    }
+
     renderHydrationUI();
     applyFlavor(state.flavor, false);
+    renderScheduleStatus();
     renderTimer();
     updateNotifUI();
+    initServiceWorkerAndPush();
+    setInterval(renderScheduleStatus, 15000);
 
     /* =========================================================================
        7. WEBGL DRAW HELPER & MAIN 60-120 FPS PHYSICS LOOP

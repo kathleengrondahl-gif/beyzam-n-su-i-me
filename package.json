@@ -1,0 +1,12 @@
+{
+  "name": "pure-hydration-pwa",
+  "version": "1.0.0",
+  "description": "PURE Ultra — Apple-style Hydration PWA & iOS/Android Background Web Push Server (13:00-23:00)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}
