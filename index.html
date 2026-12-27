@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PURE — Saf. Kristal. Zamanında.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #000000;
+      --text: #f5f5f7;
+      --text-muted: rgba(245, 245, 247, 0.64);
+      --text-dim: rgba(245, 245, 247, 0.36);
+      --accent: #00c8ff;
+      --accent-soft: #7ee8ff;
+      --accent-rgb: 0, 200, 255;
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: #000000;
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: #000000;
+      color: var(--text);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* LAYER 0: Dynamic Volumetric Studio Halo */
+    #studio-halo {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      will-change: background, opacity;
+    }
+
+    /* LAYER 1: Massive Glowing Bi-Tone Typography (HYDRATE / PURE) */
+    #bg-wordmark-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      will-change: opacity, transform;
+    }
+
+    .giant-wordmark {
+      font-size: clamp(7rem, 21.5vw, 26rem);
+      font-weight: 900;
+      letter-spacing: -0.055em;
+      line-height: 0.84;
+      user-select: none;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .giant-wordmark .wm-dim {
+      background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .giant-wordmark .wm-glow {
+      background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 28%, var(--accent) 82%, rgba(var(--accent-rgb), 0.35) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 55px rgba(var(--accent-rgb), 0.55));
+      transition: filter 0.6s ease;
+    }
+
+    /* LAYER 2: WebGL Photorealistic Rigid-Glass & Fluid-Slosh Canvas */
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      display: block;
+      mix-blend-mode: screen;
+    }
+
+    /* LAYER 2B: Lightweight 2D Optical Sparkle/Bubble & Splash Ring Overlay */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      display: block;
+    }
+
+    #plunge-flare {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(160, 238, 255, 0.72) 0%, rgba(0, 140, 255, 0.32) 38%, rgba(0, 0, 0, 0) 72%);
+      mix-blend-mode: screen;
+      will-change: opacity, transform;
+    }
+
+    #cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: radial-gradient(ellipse 92% 88% at 50% 50%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.68) 100%);
+    }
+
+    /* LAYER 3: Hardware Hairline Callouts (Section 2, Sway-Locked!) */
+    #callout-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    #callout-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .hairline-callout {
+      position: absolute;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      will-change: left, top;
+    }
+
+    .hairline-callout.align-right {
+      transform: translate(-100%, -50%);
+      text-align: right;
+    }
+
+    .hc-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+    }
+
+    .hc-sub {
+      font-size: 0.73rem;
+      font-weight: 400;
+      color: rgba(245, 245, 247, 0.56);
+      margin-top: 2px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Top Minimal Apple Pro Navigation Bar */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      height: 54px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 clamp(18px, 3.5vw, 44px);
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-link {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color 0.25s ease;
+    }
+
+    .nav-link:hover, .nav-link.active { color: #ffffff; }
+
+    .nav-center-brand {
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-center-brand span {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+    }
+
+    .nav-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-chip:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.3); }
+    .nav-chip.video-active { border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+
+    .nav-cta-pill {
+      padding: 6px 15px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #020810;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.45);
+      transition: transform 0.22s var(--ease-apple), filter 0.22s ease, background 0.45s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-cta-pill:hover { transform: scale(1.04); filter: brightness(1.1); }
+    .nav-cta-pill:active { transform: scale(0.96); }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover, .icon-btn.active {
+      color: var(--accent-soft);
+      border-color: rgba(var(--accent-rgb), 0.45);
+    }
+
+    /* Dynamic Island Toast */
+    #toast-pill {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translate(-50%, -140%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(8, 12, 20, 0.92);
+      border: 1px solid rgba(var(--accent-rgb), 0.48);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75), 0 0 32px rgba(var(--accent-rgb), 0.28);
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.42s var(--ease-apple), opacity 0.32s ease;
+    }
+
+    #toast-pill.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .toast-action {
+      margin-left: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #020810;
+      font-weight: 700;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    /* Scroll Story Sections */
+    main { position: relative; z-index: 10; }
+    .story-section { position: relative; min-height: 125vh; width: 100%; }
+    .story-section#sec-dive { min-height: 155vh; }
+    .story-section#sec-tracker { min-height: 120vh; }
+
+    .sticky-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      padding: 54px clamp(24px, 6.5vw, 108px) 0;
+      pointer-events: none;
+    }
+
+    .kinetic-block {
+      pointer-events: auto;
+      max-width: 540px;
+      will-change: transform, opacity;
+    }
+
+    #sec-hero .sticky-stage { align-items: flex-end; padding-bottom: 13vh; }
+
+    .hero-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+      margin-bottom: 14px;
+    }
+
+    .hero-headline {
+      font-size: clamp(2.8rem, 5.4vw, 4.9rem);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.045em;
+      color: #ffffff;
+      text-shadow: 0 16px 48px rgba(0, 0, 0, 0.9);
+    }
+
+    .hero-sub {
+      margin-top: 16px;
+      font-size: clamp(0.96rem, 1.25vw, 1.12rem);
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 40ch;
+    }
+
+    .hero-actions {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ultra {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #020912;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      cursor: pointer;
+      box-shadow: 0 0 36px rgba(var(--accent-rgb), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: transform 0.26s var(--ease-apple), box-shadow 0.26s ease, filter 0.26s ease;
+    }
+
+    .btn-ultra:hover {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.08);
+      box-shadow: 0 8px 48px rgba(var(--accent-rgb), 0.72);
+    }
+
+    .btn-ultra:active { transform: scale(0.96); }
+
+    .btn-subtle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.86rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .btn-subtle:hover {
+      border-color: rgba(255, 255, 255, 0.36);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    /* Giant Scroll-Scrubbed Odometer Stats */
+    .mega-stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: clamp(4.2rem, 8.6vw, 7.6rem);
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: -0.055em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      text-shadow: 0 14px 48px rgba(0, 0, 0, 0.85);
+    }
+
+    .mega-stat .unit {
+      font-size: 0.34em;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--accent-soft);
+    }
+
+    .keynote-h2 {
+      margin-top: 12px;
+      font-size: clamp(2rem, 3.8vw, 3.35rem);
+      font-weight: 700;
+      line-height: 1.07;
+      letter-spacing: -0.038em;
+      color: #ffffff;
+      text-shadow: 0 12px 40px rgba(0, 0, 0, 0.9);
+    }
+
+    .keynote-p {
+      margin-top: 16px;
+      font-size: clamp(0.92rem, 1.15vw, 1.04rem);
+      line-height: 1.6;
+      color: var(--text-muted);
+      max-width: 38ch;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+    }
+
+    #sec-profile .sticky-stage { align-items: center; justify-content: flex-start; }
+    #sec-profile .kinetic-block { max-width: 360px; }
+
+    #sec-purity .sticky-stage { justify-content: flex-end; align-items: center; }
+    #sec-purity .kinetic-block { max-width: 460px; }
+
+    .spec-inline-row {
+      margin-top: 26px;
+      display: flex;
+      gap: 28px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .spec-inline-val { font-size: 1.35rem; font-weight: 800; color: #ffffff; letter-spacing: -0.03em; }
+    .spec-inline-lbl { font-size: 0.72rem; color: var(--text-dim); margin-top: 3px; }
+
+    #sec-dive .sticky-stage { justify-content: flex-end; align-items: center; }
+    #sec-dive .kinetic-block { max-width: 460px; }
+
+    #sec-flavor .sticky-stage { justify-content: flex-start; align-items: center; }
+    #sec-flavor .kinetic-block { max-width: 520px; }
+
+    .swatch-trio {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .swatch-tile {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      background: rgba(12, 16, 24, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 10px;
+      cursor: pointer;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.3s var(--ease-apple), border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    .swatch-tile:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, 0.28); }
+
+    .swatch-tile.active {
+      border-color: var(--tile-accent);
+      background: rgba(16, 22, 32, 0.82);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 28px var(--tile-glow);
+    }
+
+    .swatch-color-block {
+      width: 100%;
+      aspect-ratio: 1.15 / 1;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 10px;
+      font-size: 1.35rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+
+    .swatch-color-block::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 55%);
+      pointer-events: none;
+    }
+
+    .swatch-name { margin-top: 11px; font-size: 0.86rem; font-weight: 700; color: #ffffff; letter-spacing: -0.015em; }
+    .swatch-meta { margin-top: 3px; font-size: 0.7rem; line-height: 1.35; color: var(--text-dim); }
+
+    /* Section 6: Grand Finale Dashboard */
+    #sec-tracker .sticky-stage { justify-content: flex-start; align-items: center; }
+
+    .dashboard-shell {
+      pointer-events: auto;
+      width: min(540px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bento-card {
+      background: rgba(8, 12, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(26px) saturate(170%);
+      -webkit-backdrop-filter: blur(26px) saturate(170%);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .bento-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .bento-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-soft); }
+
+    .btn-mini-reset {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-dim);
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-mini-reset:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.34); }
+
+    .intake-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+    .intake-main { font-size: clamp(2.1rem, 3.6vw, 2.9rem); font-weight: 800; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; color: #ffffff; }
+    .intake-goal { font-size: 0.92rem; color: var(--text-dim); margin-left: 5px; }
+    .intake-pct { font-size: 1.15rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    .progress-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.75), var(--accent), #ffffff);
+      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.8);
+      transition: width 0.7s var(--ease-apple);
+    }
+
+    .intake-status { margin-top: 9px; font-size: 0.8rem; color: var(--text-muted); }
+
+    .add-buttons { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+
+    .btn-add-ml {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 11px 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(var(--accent-rgb), 0.3);
+      background: rgba(var(--accent-rgb), 0.12);
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.24s var(--ease-apple);
+    }
+
+    .btn-add-ml strong { font-size: 0.98rem; font-weight: 700; }
+    .btn-add-ml span { font-size: 0.68rem; color: var(--accent-soft); }
+    .btn-add-ml:hover { transform: translateY(-2px); background: rgba(var(--accent-rgb), 0.26); border-color: var(--accent); box-shadow: 0 8px 26px rgba(var(--accent-rgb), 0.32); }
+    .btn-add-ml:active { transform: scale(0.96); }
+
+    .timer-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .timer-clock { font-size: clamp(2rem, 3.5vw, 2.75rem); font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: #ffffff; line-height: 1; }
+    .timer-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 4px; }
+    .timer-presets { display: flex; gap: 5px; }
+
+    .preset-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preset-pill.active, .preset-pill:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.22); color: #ffffff; }
+
+    .timer-controls { margin-top: 14px; display: flex; gap: 7px; flex-wrap: wrap; }
+
+    .btn-timer-main {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #020810;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .btn-timer-main:hover { filter: brightness(1.1); }
+
+    .btn-timer-sec {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 0.77rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-timer-sec:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.3); }
+    .btn-timer-sec.granted { border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7; }
+
+    /* Footer Spec Comparison Strip */
+    .spec-footer {
+      position: relative;
+      z-index: 12;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.96) 14%, #000000 100%);
+      padding: 100px clamp(24px, 7vw, 120px) 90px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .spec-footer-grid { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+    .spec-col { padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+    .spec-col-name { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 24px; }
+    .spec-col-item { padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+    .spec-col-val { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.04em; color: #ffffff; }
+    .spec-col-val span { font-size: 0.48em; font-weight: 500; color: var(--text-dim); margin-left: 3px; }
+    .spec-col-desc { font-size: 0.76rem; color: var(--text-dim); margin-top: 3px; }
+
+    .spec-col-btn {
+      margin-top: 22px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .spec-col-btn:hover { background: var(--accent); border-color: var(--accent); color: #020810; }
+    #scrub-video { display: none; }
+
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .top-nav { grid-template-columns: auto 1fr; }
+      .sticky-stage { align-items: flex-end; padding-bottom: 6vh; }
+      #sec-profile .sticky-stage,
+      #sec-purity .sticky-stage,
+      #sec-dive .sticky-stage,
+      #sec-flavor .sticky-stage,
+      #sec-tracker .sticky-stage { justify-content: center; align-items: flex-end; }
+      .swatch-trio { gap: 8px; }
+      .spec-footer-grid { grid-template-columns: 1fr; }
+      .hc-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dynamic Volumetric Studio Halo -->
+  <div id="studio-halo" aria-hidden="true"></div>
+
+  <!-- Massive Bi-Tone Glowing Wordmark (HYDRATE / PURE) -->
+  <div id="bg-wordmark-layer" aria-hidden="true">
+    <div class="giant-wordmark">
+      <span class="wm-dim" id="wm-left">HYD</span><span class="wm-glow" id="wm-right">RATE</span>
+    </div>
+  </div>
+
+  <!-- WebGL Photorealistic Rigid-Glass Sway & Real Fluid-Slosh Shader Canvas -->
+  <canvas id="gl-canvas"></canvas>
+  <!-- Crisp 2D Micro-Bubble & Splash Shockwave Layer -->
+  <canvas id="fx-canvas"></canvas>
+  <div id="plunge-flare" aria-hidden="true"></div>
+  <div id="cinema-vignette" aria-hidden="true"></div>
+
+  <!-- Hidden scrubbable video & file picker -->
+  <video id="scrub-video" muted playsinline preload="auto"></video>
+  <input id="video-file-input" type="file" accept="video/mp4,video/webm" style="display:none" />
+
+  <!-- Hardware Hairline Callouts (Section 2 — Locked to Swaying Glass & Sloshing Water!) -->
+  <div id="callout-layer" aria-hidden="true">
+    <svg id="callout-svg">
+      <defs>
+        <filter id="glow-accent" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="3" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g id="callout-lines"></g>
+    </svg>
+
+    <div class="hairline-callout" id="callout-0">
+      <div class="hc-title">Kristal Cam Gövde</div>
+      <div class="hc-sub">Ağır tabanlı · IOR 1.5 optik kırılım</div>
+    </div>
+
+    <div class="hairline-callout align-right" id="callout-1">
+      <div class="hc-title">Saf Su Seviyesi</div>
+      <div class="hc-sub">Gerçek zamanlı ataletli sıvı dengesi</div>
+    </div>
+
+    <div class="hairline-callout" id="callout-2">
+      <div class="hc-title">Aktif Dalga Fiziği</div>
+      <div class="hc-sub">Canlı salınım &amp; menisküs kırılımı</div>
+    </div>
+  </div>
+
+  <!-- Top Minimal Apple Pro Navigation -->
+  <header class="top-nav">
+    <nav class="nav-links" aria-label="Bölümler">
+      <button class="nav-link active" data-target="sec-hero" type="button">Giriş</button>
+      <button class="nav-link" data-target="sec-profile" type="button">Mimari</button>
+      <button class="nav-link" data-target="sec-purity" type="button">Saflık</button>
+      <button class="nav-link" data-target="sec-dive" type="button">Derinlik</button>
+      <button class="nav-link" data-target="sec-flavor" type="button">Aroma</button>
+      <button class="nav-link" data-target="sec-tracker" type="button">Takip</button>
+    </nav>
+
+    <a href="#sec-hero" class="nav-center-brand">PURE <span>ULTRA</span></a>
+
+    <div class="nav-right">
+      <button class="nav-chip" id="btn-load-video" type="button" title="Kendi MP4 videonu scroll ile önizle">
+        🎬 <span id="video-mode-label">Video</span>
+      </button>
+      <button class="icon-btn active" id="nav-sound-toggle" type="button" aria-label="Su sesi" title="Su damlası sesi">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+      </button>
+      <button class="nav-cta-pill" id="nav-status-btn" type="button">1250 ml</button>
+    </div>
+  </header>
+
+  <!-- Dynamic Island Toast -->
+  <div id="toast-pill" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-text">+250 ml eklendi</span>
+    <button class="toast-action" id="toast-quick-add" type="button" style="display:none;">+250 ml İçtim</button>
+  </div>
+
+  <!-- 6 Sticky Full-Height Sections -->
+  <main>
+    <section class="story-section" id="sec-hero">
+      <div class="sticky-stage">
+        <div class="kinetic-block" id="block-0">
+          <div class="hero-kicker">Kristal Hidrasyon Deneyimi</div>
+          <h1 class="hero-headline">Saf. Kristal.<br />Zamanında.</h1>
+          <p class="hero-sub">
+            Her yudumda hücresel berraklık. Gerçekçi sıvı ataleti ve akıllı hatırlatma döngüsüyle günlük su dengenizi koruyun.
+          </p>
+          <div class="hero-actions">
+            <button class="btn-ultra" id="hero-drink-btn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.2C12 2.2 5 9.8 5 14.5C5 18.64 8.13 22 12 22C15.87 22 19 18.64 19 14.5C19 9.8 12 2.2 12 2.2Z"/>
+              </svg>
+              +250 ml İçtim
+            </button>
+            <a class="btn-subtle" href="#sec-profile">Kaydırarak Keşfet ↓</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-section" id="sec-profile">
+      <div class="sticky-stage">
+        <div class="kinetic-block" id="block-1">
+          <div class="mega-stat"><span id="counter-goal">0</span><span class="unit">ml</span></div>
+          <h2 class="keynote-h2">Günlük hedef.<br />Kristal kesim.</h2>
+          <p class="keynote-p">
+            Ağır optik taban, pürüzsüz kenar ve canlı menisküs. Bardak hareket ettikçe su içindeki gerçek fiziksel salınımı hissedin.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-section" id="sec-purity">
+      <div class="sticky-stage">
+        <div class="kinetic-block" id="block-2">
+          <div class="mega-stat"><span class="unit" style="margin-right:2px;">%</span><span id="counter-focus">0</span></div>
+          <h2 class="keynote-h2">Odak &amp; Enerji.<br />Hücresel saflık.</h2>
+          <p class="keynote-p">
+            Yalnızca %2’lik sıvı kaybı bile bilişsel performansı düşürür. Düzenli ve saf hidrasyon zihninizi gün boyu zirvede tutar.
+          </p>
+          <div class="spec-inline-row">
+            <div><div class="spec-inline-val">pH 7.8</div><div class="spec-inline-lbl">Alkali Denge</div></div>
+            <div><div class="spec-inline-val">0 kcal</div><div class="spec-inline-lbl">Saf Mineral</div></div>
+            <div><div class="spec-inline-val">+24%</div><div class="spec-inline-lbl">Zihinsel Akış</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-section" id="sec-dive">
+      <div class="sticky-stage">
+        <div class="kinetic-block" id="block-3">
+          <div class="mega-stat"><span id="counter-cycle">0</span><span class="unit">dk</span></div>
+          <h2 class="keynote-h2">Hatırlatma döngüsü.<br />Susamadan önce.</h2>
+          <p class="keynote-p">
+            Bedeniniz susuzluk sinyali göndermeden önce devreye giren ritmik saatlik döngüler. Tek bir damla sesi, kesintisiz denge.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-section" id="sec-flavor">
+      <div class="sticky-stage">
+        <div class="kinetic-block" id="block-4">
+          <h2 class="keynote-h2" style="margin-top:0; font-size:clamp(2.4rem, 4.6vw, 4rem);">Tek bardak.<br />Üç karakter.</h2>
+          <p class="keynote-p">
+            Anlık enerjine göre içeceğini seç. Stüdyo ışığı, suyun salınımı ve yüzen elemanlar gerçek zamanlı dönüşür.
+          </p>
+
+          <div class="swatch-trio" role="radiogroup" aria-label="İçecek tarzı">
+            <button class="swatch-tile active" data-flavor="pure" type="button" style="--tile-accent:#00c8ff; --tile-glow:rgba(0,200,255,0.34);">
+              <div class="swatch-color-block" style="background:linear-gradient(145deg, #38bdf8, #0369a1);">💧</div>
+              <div class="swatch-name">Saf Su</div>
+              <div class="swatch-meta">Kristal berraklık · Doğal denge</div>
+            </button>
+
+            <button class="swatch-tile" data-flavor="lemon" type="button" style="--tile-accent:#facc15; --tile-glow:rgba(250,204,21,0.34);">
+              <div class="swatch-color-block" style="background:linear-gradient(145deg, #fde047, #ca8a04);">🍋</div>
+              <div class="swatch-name">Limonlu Detox</div>
+              <div class="swatch-meta">Sarı ışıltı · Yüzen limon dilimi</div>
+            </button>
+
+            <button class="swatch-tile" data-flavor="electrolyte" type="button" style="--tile-accent:#00f5d4; --tile-glow:rgba(0,245,212,0.34);">
+              <div class="swatch-color-block" style="background:linear-gradient(145deg, #2dd4bf, #0f766e);">🧊</div>
+              <div class="swatch-name">Electrolyte Buzlu</div>
+              <div class="swatch-meta">Serin aqua · Kristal buz küpleri</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-section" id="sec-tracker">
+      <div class="sticky-stage">
+        <div class="dashboard-shell" id="block-5">
+          <div>
+            <div class="hero-kicker" style="margin-bottom:6px;">Canlı Kontrol Paneli</div>
+            <h2 class="keynote-h2" style="margin-top:0; font-size:clamp(1.9rem, 3.2vw, 2.7rem);">Ritminde kal.</h2>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-header">
+              <span class="bento-title">Günlük Hidrasyon</span>
+              <button class="btn-mini-reset" id="btn-reset-intake" type="button">Sıfırla</button>
+            </div>
+
+            <div class="intake-row">
+              <div>
+                <span class="intake-main" id="tracker-ml">1250</span>
+                <span class="intake-goal">/ 2500 ml</span>
+              </div>
+              <div class="intake-pct" id="tracker-pct">%50</div>
+            </div>
+
+            <div class="progress-track">
+              <div class="progress-fill" id="tracker-bar" style="width: 50%;"></div>
+            </div>
+
+            <div class="intake-status" id="tracker-status">Hedefin yarısına ulaştın. Harika bir ritim!</div>
+
+            <div class="add-buttons">
+              <button class="btn-add-ml" data-add="200" type="button"><strong>+200 ml</strong><span>Küçük Bardak</span></button>
+              <button class="btn-add-ml" data-add="250" type="button"><strong>+250 ml</strong><span>Standart Bardak</span></button>
+              <button class="btn-add-ml" data-add="500" type="button"><strong>+500 ml</strong><span>Matara / Şişe</span></button>
+            </div>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-header">
+              <span class="bento-title">Akıllı Hatırlatma Sayacı</span>
+              <span id="notif-state-label" style="font-size:0.7rem; color:var(--text-dim);">Bildirim hazır</span>
+            </div>
+
+            <div class="timer-top">
+              <div>
+                <div class="timer-clock" id="timer-display">60:00</div>
+                <div class="timer-sub" id="timer-status-text">Sonraki su hatırlatması için hazır</div>
+              </div>
+
+              <div class="timer-presets" role="group" aria-label="Hatırlatma süresi">
+                <button class="preset-pill" data-seconds="10" type="button">10 sn</button>
+                <button class="preset-pill" data-seconds="900" type="button">15 dk</button>
+                <button class="preset-pill" data-seconds="1800" type="button">30 dk</button>
+                <button class="preset-pill active" data-seconds="3600" type="button">60 dk</button>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button class="btn-timer-main" id="btn-timer-toggle" type="button">Sayacı Başlat</button>
+              <button class="btn-timer-sec" id="btn-timer-reset" type="button">Sıfırla</button>
+              <button class="btn-timer-sec" id="btn-notif-perm" type="button">Bildirim Aç</button>
+              <button class="btn-timer-sec" id="btn-sound-test" type="button">💧 Ses</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="spec-footer">
+    <div class="spec-footer-grid">
+      <div class="spec-col">
+        <div class="spec-col-name" style="color:#38bdf8;">Saf Su</div>
+        <div class="spec-col-item"><div class="spec-col-val">2500<span>ml</span></div><div class="spec-col-desc">Önerilen günlük kristal denge</div></div>
+        <div class="spec-col-item"><div class="spec-col-val">pH 7.8</div><div class="spec-col-desc">Doğal alkali mineral profili</div></div>
+        <div class="spec-col-item"><div class="spec-col-val">60<span>dk</span></div><div class="spec-col-desc">İdeal odak hatırlatma ritmi</div></div>
+        <button class="spec-col-btn" data-select-flavor="pure" type="button">Saf Su Seç</button>
+      </div>
+
+      <div class="spec-col">
+        <div class="spec-col-name" style="color:#facc15;">Limonlu Detox</div>
+        <div class="spec-col-item"><div class="spec-col-val">+C<span>vit</span></div><div class="spec-col-desc">Taze narenciye &amp; antioksidan destek</div></div>
+        <div class="spec-col-item"><div class="spec-col-val">4<span>kcal</span></div><div class="spec-col-desc">Ultra hafif sabah metabolizma açılışı</div></div>
+        <div class="spec-col-item"><div class="spec-col-val">45<span>dk</span></div><div class="spec-col-desc">Canlandırıcı tazelenme döngüsü</div></div>
+        <button class="spec-col-btn" data-select-flavor="lemon" type="button">Limonlu Seç</button>
+      </div>
+
+      <div class="spec-col">
+        <div class="spec-col-name" style="color:#2dd4bf;">Electrolyte Buzlu</div>
+        <div class="spec-col-item"><div class="spec-col-val">Na+K<span>+Mg</span></div><div class="spec-col-desc">Hızlı hücresel emilim &amp; mineral takviyesi</div></div>
+        <div class="spec-col-item"><div class="spec-col-val">4°<span>C</span></div><div class="spec-col-desc">Antrenman sonrası anında serinlik</div></div>
+        <div class="spec-col-item"><div class="spec-col-val">30<span>dk</span></div><div class="spec-col-desc">Yüksek tempo hidrasyon döngüsü</div></div>
+        <button class="spec-col-btn" data-select-flavor="electrolyte" type="button">Buzlu Seç</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    /* =========================================================================
+       1. STATE, PERSISTENCE & FLAVOR THEMES
+    ========================================================================= */
+    const DAILY_GOAL = 2500;
+    const STORAGE_KEY = 'pure_ultra_slosh_v4';
+
+    const FLAVORS = {
+      pure: { hex: '#00c8ff', soft: '#8beaff', rgb: [0, 200, 255], halo: [0, 175, 255] },
+      lemon: { hex: '#facc15', soft: '#fef08a', rgb: [250, 204, 21], halo: [245, 178, 12] },
+      electrolyte: { hex: '#00f5d4', soft: '#99f6e4', rgb: [0, 245, 212], halo: [12, 220, 195] },
+    };
+
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch { return null; } })();
+    const state = {
+      intakeMl: saved && typeof saved.intakeMl === 'number' ? saved.intakeMl : 1250,
+      flavor: saved && FLAVORS[saved.flavor] ? saved.flavor : 'pure',
+      soundEnabled: true,
+      timerDuration: 3600,
+      timerRemaining: 3600,
+      timerRunning: false,
+      timerIntervalId: null,
+      cinemaMode: 'keyframes',
+    };
+
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ intakeMl: state.intakeMl, flavor: state.flavor })); } catch {}
+    }
+
+    /* =========================================================================
+       2. PROCEDURAL WEB AUDIO WATER-DROP SYNTHESIZER
+    ========================================================================= */
+    let audioCtx = null;
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playWaterDrop(variant = 'single') {
+      if (!state.soundEnabled) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const plop = (offset, f0, f1, peak) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f0, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(f1, now + offset + 0.085);
+        osc.frequency.exponentialRampToValueAtTime(f1 * 1.18, now + offset + 0.16);
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(f1, now + offset);
+        filter.Q.setValueAtTime(3.2, now + offset);
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.linearRampToValueAtTime(peak, now + offset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.24);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.26);
+      };
+      if (variant === 'reminder') {
+        plop(0.0, 520, 1180, 0.24);
+        plop(0.18, 660, 1480, 0.20);
+        plop(0.38, 780, 1720, 0.18);
+      } else if (variant === 'splash') {
+        plop(0.0, 390, 960, 0.22);
+        plop(0.09, 640, 1420, 0.14);
+      } else {
+        plop(0.0, 540, 1320, 0.20);
+      }
+    }
+
+    /* =========================================================================
+       3. WEBGL RIGID-GLASS SWAY & COUPLED FLUID-SLOSH SHADER ENGINE
+       Every pixel comes from our 8K photorealistic crystal glass studio shots,
+       deformed with true rigid-body tilt + delayed 2nd-order water slosh!
+    ========================================================================= */
+    const glCanvas = document.getElementById('gl-canvas');
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const gl = glCanvas.getContext('webgl', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+
+    const studioHalo = document.getElementById('studio-halo');
+    const plungeFlare = document.getElementById('plunge-flare');
+    const bgWordmarkLayer = document.getElementById('bg-wordmark-layer');
+    const wmLeft = document.getElementById('wm-left');
+    const wmRight = document.getElementById('wm-right');
+    const scrubVideo = document.getElementById('scrub-video');
+    const videoFileInput = document.getElementById('video-file-input');
+    const btnLoadVideo = document.getElementById('btn-load-video');
+    const videoModeLabel = document.getElementById('video-mode-label');
+
+    let cw = window.innerWidth;
+    let ch = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvases() {
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      glCanvas.width = Math.round(cw * dpr);
+      glCanvas.height = Math.round(ch * dpr);
+      fxCanvas.width = Math.round(cw * dpr);
+      fxCanvas.height = Math.round(ch * dpr);
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (gl) gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    }
+    resizeCanvases();
+
+    // Custom GLSL Shaders:
+    // - Rigid-body crystal glass sway & tilt around heavy base pivot (floor caustics stay flat & shimmer!)
+    // - Independent physically-coupled fluid slosh inside the glass cavity (tilting meniscus + traveling waves + internal shear)
+    // - Live Fresnel specular reflection gliding across the sloshing water crest
+    const VERT_SRC = `
+      attribute vec2 aPos;
+      varying vec2 vScreenUv;
+      void main() {
+        vScreenUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+
+    const FRAG_SRC = `
+      precision highp float;
+      varying vec2 vScreenUv;
+
+      uniform sampler2D uTex;
+      uniform sampler2D uTex2;
+      uniform sampler2D uTex3;
+      uniform vec3 uFlavorW;       // weights for 3-flavor crossfade (or (1,0,0) for single shot)
+      uniform float uAlpha;
+      uniform vec2 uViewSize;
+      uniform vec2 uImgSize;
+      uniform float uScale;
+      uniform vec2 uPan;           // normalized screen pan
+
+      // Glass geometry metadata in normalized image UV (0..1 top-left):
+      // uGeom = (centerX, meniscusY, innerHalfW, basePivotY)
+      // uBounds = (rimTopY, waterBottomY, outerHalfW, shotMode)
+      // shotMode: 0 = glass tumbler, 1 = macro surface, 2 = underwater full-frame, 3 = raw video
+      uniform vec4 uGeom;
+      uniform vec4 uBounds;
+
+      // Coupled Rigid-Glass & Fluid-Slosh Physics Uniforms
+      uniform float uTime;
+      uniform float uGlassSwayX;   // horizontal glide of glass (in image UV)
+      uniform float uGlassTilt;    // rigid body tilt angle (radians)
+      uniform float uSloshAngle;   // delayed fluid slosh angle inside glass
+      uniform float uSloshVel;     // fluid slosh angular velocity (drives swirl & crest gleam)
+      uniform float uWaveEnergy;   // wave amplitude multiplier
+      uniform float uSplashTime;
+      uniform float uSplashAmp;
+      uniform vec3 uAccent;
+      uniform float uGradeStrength; // real-time cinema flavor color grading on video frames
+
+      vec3 applyCinemaGrade(vec3 col) {
+        if (uGradeStrength <= 0.005) return col;
+        // Detect luminous cyan/blue water & caustic pixels while keeping pure white speculars crisp
+        float luma = dot(col, vec3(0.299, 0.587, 0.114));
+        float chroma = max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b));
+        float tintMask = smoothstep(0.03, 0.28, chroma + col.b * 0.35);
+        vec3 graded = mix(vec3(luma), uAccent * (luma * 1.48 + 0.03), 0.78);
+        return mix(col, graded, tintMask * uGradeStrength);
+      }
+
+      vec3 sampleShot(vec2 uv) {
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.0);
+        vec3 c = texture2D(uTex, uv).rgb * uFlavorW.x;
+        if (uFlavorW.y > 0.002) c += texture2D(uTex2, uv).rgb * uFlavorW.y;
+        if (uFlavorW.z > 0.002) c += texture2D(uTex3, uv).rgb * uFlavorW.z;
+        return c;
+      }
+
+      void main() {
+        float viewAspect = uViewSize.x / max(1.0, uViewSize.y);
+        float imgAspect = uImgSize.x / max(1.0, uImgSize.y);
+
+        // Cover-fit mapping from screen UV -> image UV
+        vec2 coverScale = viewAspect > imgAspect
+          ? vec2(1.0, imgAspect / viewAspect)
+          : vec2(viewAspect / imgAspect, 1.0);
+
+        vec2 imgUv = (vScreenUv - 0.5 - uPan) * (coverScale / uScale) + 0.5;
+
+        float mode = uBounds.w;
+
+        // MODE 3: Kling 201-Frame Apple WebP Sequence / Scrubbed MP4 with Living Sway, Slosh & Flavor Grading!
+        if (mode > 2.5) {
+          float cx = uGeom.x;
+          float pivotY = uGeom.w;
+          float swayAmt = uBounds.x; // 1.0 on full-glass hero shots, lower on extreme macro shots
+
+          vec2 p = imgUv - vec2(cx + uGlassSwayX * swayAmt, pivotY);
+          float aboveFloor = 1.0 - smoothstep(0.0, 0.10, p.y);
+          float effTilt = uGlassTilt * aboveFloor * swayAmt;
+
+          vec2 pA = vec2(p.x * imgAspect, p.y);
+          float cT = cos(-effTilt);
+          float sT = sin(-effTilt);
+          vec2 rotA = vec2(pA.x * cT - pA.y * sT, pA.x * sT + pA.y * cT);
+          vec2 vUv = vec2(rotA.x / imgAspect + cx, rotA.y + pivotY);
+
+          // Subtle internal water slosh & drink splash ripple on top of the real Kling video!
+          float dx = (vUv.x - cx) / max(0.05, uGeom.z);
+          float hMask = 1.0 - smoothstep(0.85, 1.08, abs(dx));
+          float vMask = smoothstep(0.24, 0.36, vUv.y) * (1.0 - smoothstep(0.68, 0.78, vUv.y));
+          float splashW = sin(abs(dx) * 14.0 - uSplashTime * 16.0) * exp(-uSplashTime * 1.7) * uSplashAmp * 0.032;
+          float liveSlosh = (dx * uSloshAngle * 0.045 + splashW) * hMask * vMask * swayAmt;
+          vUv.y += liveSlosh;
+
+          vec3 col = applyCinemaGrade(sampleShot(vUv));
+
+          // Clean pure-black edge feather so shifting panX on desktop blends 100% invisibly into #000000
+          float edgeFade = smoothstep(0.0, 0.04, vUv.x) * smoothstep(1.0, 0.96, vUv.x)
+                         * smoothstep(0.0, 0.03, vUv.y) * smoothstep(1.0, 0.97, vUv.y);
+          gl_FragColor = vec4(col * edgeFade * uAlpha, 1.0);
+          return;
+        }
+
+        // MODE 2: Underwater Deep Dive — smooth fluid current sway & shimmering caustics
+        if (mode > 1.5) {
+          float depthWaveX = sin(imgUv.y * 7.5 - uTime * 1.8) * (0.008 + uWaveEnergy * 0.008) + uSloshAngle * 0.025;
+          float depthWaveY = cos(imgUv.x * 6.2 + uTime * 1.4) * (0.006 + uWaveEnergy * 0.006);
+          vec2 uwUv = imgUv + vec2(depthWaveX - uGlassSwayX * 0.55, depthWaveY);
+          vec3 col = sampleShot(uwUv);
+          // Shimmering overhead caustic sheen
+          float ray = pow(max(0.0, sin(imgUv.x * 16.0 + uTime * 1.6 + uSloshAngle * 4.0) * 0.5 + 0.5), 4.0);
+          col += uAccent * ray * (1.0 - smoothstep(0.0, 0.65, imgUv.y)) * 0.14;
+          gl_FragColor = vec4(col * uAlpha, 1.0);
+          return;
+        }
+
+        // MODE 1: Extreme Macro Water Surface (Section 3) — dynamic sloshing & concentric ripples
+        if (mode > 0.5) {
+          vec2 center = vec2(uGeom.x, uGeom.y);
+          vec2 d = imgUv - center;
+          float r = length(d * vec2(imgAspect, 1.0));
+          float sloshShiftX = -uGlassSwayX * 0.65 + uSloshAngle * 0.032 * smoothstep(0.55, 0.05, r);
+          float ripple = sin(r * 38.0 - uTime * 4.6) * (0.0045 + uWaveEnergy * 0.006) * exp(-r * 2.2);
+          float splashW = sin(r * 52.0 - uSplashTime * 18.0) * exp(-uSplashTime * 1.7) * uSplashAmp * 0.022;
+          vec2 dir = normalize(d + vec2(0.0001));
+          vec2 macroUv = imgUv + vec2(sloshShiftX, 0.0) + dir * (ripple + splashW);
+
+          // Chromatic subtle refraction boost on wave crests
+          vec3 col = sampleShot(macroUv);
+          float spec = pow(max(0.0, cos(r * 38.0 - uTime * 4.6)), 10.0) * exp(-r * 2.4) * (0.14 + abs(uSloshVel) * 0.18);
+          col += mix(uAccent, vec3(1.0), 0.6) * spec;
+          gl_FragColor = vec4(col * uAlpha, 1.0);
+          return;
+        }
+
+        // =====================================================================
+        // MODE 0: PHOTOREALISTIC CRYSTAL GLASS + REAL COUPLED WATER SLOSH!
+        // =====================================================================
+        float cx = uGeom.x;
+        float menY = uGeom.y;
+        float innerW = uGeom.z;
+        float pivotY = uGeom.w;
+
+        float rimTopY = uBounds.x;
+        float waterBotY = uBounds.y;
+        float outerW = uBounds.z;
+
+        // 1. RIGID-BODY GLASS SWAY & TILT AROUND HEAVY CRYSTAL BASE PIVOT
+        // Shift horizontally with the swaying glass
+        vec2 p = imgUv - vec2(cx + uGlassSwayX, pivotY);
+
+        // Above the floor plane: rigid solid-body tilt!
+        // Below the base (floor reflection & caustics): keep floor flat while shimmering!
+        float aboveFloor = 1.0 - smoothstep(0.0, 0.075, p.y);
+        float effTilt = uGlassTilt * aboveFloor;
+
+        // Aspect-corrected rotation so the heavy crystal glass never shears or stretches!
+        vec2 pA = vec2(p.x * imgAspect, p.y);
+        float cT = cos(-effTilt);
+        float sT = sin(-effTilt);
+        vec2 rotA = vec2(pA.x * cT - pA.y * sT, pA.x * sT + pA.y * cT);
+
+        // Subtle 3D perspective foreshortening as glass rocks left/right
+        float persp = 1.0 + (rotA.x * uGlassTilt * 0.14) * aboveFloor;
+        rotA.x *= persp;
+
+        vec2 glassUv = vec2(rotA.x / imgAspect + cx, rotA.y + pivotY);
+
+        // 2. INDEPENDENT COUPLED LIQUID SLOSH INSIDE THE RIGID CRYSTAL CAVITY
+        float dx = (glassUv.x - cx) / max(0.01, innerW); // -1 left inner wall, +1 right inner wall
+        float absDx = abs(dx);
+
+        // Sharp horizontal cavity mask: 1.0 across full inner water width, feathers cleanly inside glass wall thickness
+        float wallOuterRatio = outerW / max(0.01, innerW);
+        float hMask = 1.0 - smoothstep(0.95, mix(0.98, wallOuterRatio, 0.55), absDx);
+
+        // Vertical fluid zone: starts cleanly below the rounded rim, peaks across meniscus & water body,
+        // fades smoothly to 0 right at the solid crystal base so heavy bottom stays rock-solid!
+        float topEnv = smoothstep(rimTopY + 0.038, menY - 0.085, glassUv.y);
+        float botEnv = 1.0 - smoothstep(waterBotY - 0.09, waterBotY + 0.015, glassUv.y);
+        float vMask = topEnv * botEnv;
+
+        // Real coupled fluid surface height:
+        // - Linear slosh tilt across glass width (climbs one wall, dips the opposite!)
+        // - Traveling gravity & capillary waves oscillating back & forth
+        // - Drink / flavor splash concentric shockwave
+        float sloshSlope = dx * uSloshAngle * 0.125;
+        float w1 = sin(dx * 5.2 - uTime * 4.4) * (0.0075 + uWaveEnergy * 0.016);
+        float w2 = cos(dx * 10.6 + uTime * 5.8) * (0.0038 + uWaveEnergy * 0.0085);
+        float w3 = sin((dx * 2.8) + uSloshAngle * 3.5 - uTime * 2.9) * (0.0045 + abs(uSloshVel) * 0.006);
+        float splashWave = sin(absDx * 12.0 - uSplashTime * 15.0) * exp(-uSplashTime * 1.65) * uSplashAmp * 0.048;
+
+        // Emphasize surface slosh near the meniscus and taper smoothly down toward water floor
+        float depthDamp = 1.0 - smoothstep(menY - 0.02, waterBotY, glassUv.y) * 0.52;
+        float dispY = (sloshSlope + w1 + w2 + w3 + splashWave) * hMask * vMask * depthDamp;
+
+        // Internal fluid horizontal swirl/inertia (zero at inner walls so liquid stays 100% sealed inside glass!)
+        float wallPin = max(0.0, 1.0 - dx * dx);
+        float inLiquid = smoothstep(menY - 0.06, menY + 0.03, glassUv.y + dispY) * botEnv;
+        float swirlX = (-uSloshVel * 0.014 + sin((glassUv.y - menY) * 24.0 + uTime * 3.9) * (0.003 + uWaveEnergy * 0.0055)) * wallPin * inLiquid;
+
+        // Floor caustic refraction shimmer underneath the heavy glass base
+        float floorZone = smoothstep(-0.02, 0.08, p.y);
+        float causticWarp = sin(p.x * 36.0 + uTime * 3.4 - uSloshAngle * 5.0) * (0.0035 + uWaveEnergy * 0.005) * floorZone;
+        float causticShift = uSloshAngle * 0.024 * floorZone;
+
+        vec2 finalUv = vec2(glassUv.x + swirlX + causticWarp + causticShift, glassUv.y + dispY);
+
+        // Subtle optical dispersion right along active water crest for extra crystal realism
+        float menDist = abs((glassUv.y + dispY) - menY);
+        float crestBand = exp(-pow(menDist / 0.018, 2.0)) * hMask * topEnv;
+        float chroma = crestBand * (0.0014 + abs(uSloshAngle) * 0.0022);
+
+        vec3 col;
+        if (chroma > 0.0005) {
+          col.r = sampleShot(finalUv + vec2(chroma, 0.0)).r;
+          col.g = sampleShot(finalUv).g;
+          col.b = sampleShot(finalUv - vec2(chroma, 0.0)).b;
+        } else {
+          col = sampleShot(finalUv);
+        }
+
+        // Live Studio Rim Specular Shimmer gliding dynamically along the sloshing water meniscus!
+        float waveSlope = uSloshAngle * 0.9 + cos(dx * 5.2 - uTime * 4.4) * (0.4 + uWaveEnergy * 0.7);
+        float gleam = pow(max(0.0, 1.0 - abs(dx - clamp(waveSlope * 0.65, -0.85, 0.85)) * 1.15), 2.8);
+        float crestLight = crestBand * (0.14 + gleam * 0.36) * (0.55 + abs(uSloshAngle) * 0.85 + uWaveEnergy * 0.65);
+        col += mix(uAccent, vec3(1.0), 0.58) * crestLight;
+
+        // Subtle internal moving light caustics inside the sloshing water body
+        float innerCaustic = pow(max(0.0, sin(dx * 7.5 + glassUv.y * 19.0 - uTime * 3.2 + uSloshAngle * 3.0) * 0.5 + 0.5), 5.0);
+        col += uAccent * innerCaustic * inLiquid * hMask * (0.055 + abs(uSloshVel) * 0.06);
+
+        // Subtle floor caustic brightness pulse synced with water slosh
+        float floorCausticGlow = floorZone * exp(-pow((p.x) / (outerW * 2.2), 2.0)) * (0.04 + abs(uSloshAngle) * 0.06);
+        col += uAccent * floorCausticGlow * dot(col, vec3(0.33));
+
+        gl_FragColor = vec4(col * uAlpha, 1.0);
+      }
+    `;
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        console.error('Shader error:', gl.getShaderInfoLog(sh));
+      }
+      return sh;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VERT_SRC));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FRAG_SRC));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    // Full-screen quad
+    const quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    const aPosLoc = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(aPosLoc);
+    gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
+
+    // Enable additive blending so crossfading shots over pitch-black blends cleanly
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+
+    const U = {};
+    [
+      'uTex', 'uTex2', 'uTex3', 'uFlavorW', 'uAlpha', 'uViewSize', 'uImgSize',
+      'uScale', 'uPan', 'uGeom', 'uBounds', 'uTime', 'uGlassSwayX', 'uGlassTilt',
+      'uSloshAngle', 'uSloshVel', 'uWaveEnergy', 'uSplashTime', 'uSplashAmp', 'uAccent', 'uGradeStrength'
+    ].forEach((name) => { U[name] = gl.getUniformLocation(prog, name); });
+
+    gl.uniform1i(U.uTex, 0);
+    gl.uniform1i(U.uTex2, 1);
+    gl.uniform1i(U.uTex3, 2);
+
+    function createPlaceholderTex() {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      return tex;
+    }
+
+    function loadGlTexture(src) {
+      const entry = { tex: createPlaceholderTex(), w: 1920, h: 1080, ready: false };
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        gl.bindTexture(gl.TEXTURE_2D, entry.tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        entry.w = img.naturalWidth;
+        entry.h = img.naturalHeight;
+        entry.ready = true;
+      };
+      img.src = src;
+      return entry;
+    }
+
+    // Exact per-shot glass geometry metadata measured directly from our 8K keyframes!
+    // geom = [centerX, meniscusY, innerHalfW, basePivotY]
+    // bounds = [rimTopY, waterBottomY, outerHalfW, shotMode]
+    const SHOTS = {
+      hero: {
+        ...loadGlTexture('assets/keyframes/01-hero.jpg'),
+        geom: [0.662, 0.388, 0.118, 0.835],
+        bounds: [0.185, 0.735, 0.132, 0],
+      },
+      profile: {
+        ...loadGlTexture('assets/keyframes/02-profile.jpg'),
+        geom: [0.500, 0.358, 0.158, 0.885],
+        bounds: [0.125, 0.745, 0.175, 0],
+      },
+      surface: {
+        ...loadGlTexture('assets/keyframes/03-surface.jpg'),
+        geom: [0.180, 0.500, 0.340, 0.550],
+        bounds: [0.050, 0.950, 0.380, 1],
+      },
+      underwater: {
+        ...loadGlTexture('assets/keyframes/04-underwater.jpg'),
+        geom: [0.500, 0.250, 0.500, 0.500],
+        bounds: [0.0, 1.0, 0.5, 2],
+      },
+      flavorPure: {
+        ...loadGlTexture('assets/keyframes/05-flavor-pure.jpg'),
+        geom: [0.668, 0.382, 0.124, 0.855],
+        bounds: [0.160, 0.740, 0.142, 0],
+      },
+      flavorLemon: {
+        ...loadGlTexture('assets/keyframes/06-flavor-lemon.jpg'),
+        geom: [0.668, 0.382, 0.124, 0.855],
+        bounds: [0.160, 0.740, 0.142, 0],
+      },
+      flavorIce: {
+        ...loadGlTexture('assets/keyframes/07-flavor-ice.jpg'),
+        geom: [0.668, 0.382, 0.124, 0.855],
+        bounds: [0.160, 0.740, 0.142, 0],
+      },
+    };
+
+    const videoTex = createPlaceholderTex();
+    const seqTex = createPlaceholderTex();
+
+    // VRAM-Safe 201-Frame Apple WebP Sequence Loader (1 reusable GPU texture = ~8 MB VRAM!)
+    let sequenceImages = [];
+    let sequenceCount = 0;
+    let sequenceReady = false;
+    let lastUploadedSeqIdx = -1;
+    let seqImgW = 1920;
+    let seqImgH = 1086;
+    let videoReady = false;
+
+    function activateVideoSource(url, labelText) {
+      scrubVideo.src = url;
+      scrubVideo.load();
+      scrubVideo.addEventListener('loadedmetadata', () => {
+        videoReady = true;
+        scrubVideo.pause();
+        state.cinemaMode = 'video';
+        btnLoadVideo.classList.add('video-active');
+        videoModeLabel.textContent = labelText;
+        showToast('Sinematik video scroll motoruna bağlandı!');
+      }, { once: true });
+    }
+
+    (async function loadMediaConfig() {
+      try {
+        const res = await fetch('assets/media-config.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (cfg.mode === 'sequence' && cfg.sequence && Number(cfg.sequence.count) > 1) {
+          const count = Number(cfg.sequence.count);
+          const pattern = cfg.sequence.pattern || 'assets/frames/frame_{index}.webp';
+          const pad = Number(cfg.sequence.pad) || 4;
+          sequenceCount = count;
+          sequenceImages = new Array(count);
+
+          // Smart interleaved loading: every 8th frame first so full 10s scrub is instant, then remaining frames!
+          const order = [];
+          const seen = new Set();
+          [8, 4, 2, 1].forEach((step) => {
+            for (let i = 0; i < count; i += step) {
+              if (!seen.has(i)) { seen.add(i); order.push(i); }
+            }
+          });
+
+          let loaded = 0;
+          order.forEach((idx) => {
+            const img = new Image();
+            img.decoding = 'async';
+            img.onload = () => {
+              loaded++;
+              if (img.naturalWidth) { seqImgW = img.naturalWidth; seqImgH = img.naturalHeight; }
+              if (loaded >= Math.min(10, count) && !sequenceReady) {
+                sequenceReady = true;
+                state.cinemaMode = 'sequence';
+                btnLoadVideo.classList.add('video-active');
+              }
+              if (loaded < count) {
+                videoModeLabel.textContent = `Kling %${Math.round((loaded / count) * 100)}`;
+              } else {
+                videoModeLabel.textContent = `Kling 4K · ${count} Kare`;
+              }
+            };
+            img.src = pattern.replace('{index}', String(idx + 1).padStart(pad, '0'));
+            sequenceImages[idx] = img;
+          });
+        } else if (cfg.mode === 'video' && cfg.video && cfg.video.src) {
+          activateVideoSource(cfg.video.src, 'MP4 Aktif');
+        }
+      } catch {}
+    })();
+
+    btnLoadVideo.addEventListener('click', () => {
+      if (state.cinemaMode === 'video' || state.cinemaMode === 'sequence') {
+        state.cinemaMode = 'keyframes';
+        btnLoadVideo.classList.remove('video-active');
+        videoModeLabel.textContent = 'Stüdyo Kare';
+        showToast('Stüdyo karelerine geçildi (tekrar tıklayıp Kling videoya dönebilirsin)');
+      } else if (sequenceReady) {
+        state.cinemaMode = 'sequence';
+        btnLoadVideo.classList.add('video-active');
+        videoModeLabel.textContent = `Kling 4K · ${sequenceCount} Kare`;
+        showToast('Kling AI 201-kare sinematik akış aktif!');
+      } else {
+        videoFileInput.click();
+      }
+    });
+
+    videoFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      activateVideoSource(URL.createObjectURL(file), file.name.slice(0, 12));
+    });
+
+    /* =========================================================================
+       4. REAL COUPLED RIGID-GLASS & FLUID-SLOSH SPRING-DAMPER PHYSICS!
+       - The glass sways smoothly left <-> right (living auto-sway + mouse drag/hover + scroll)
+       - The water inside has REAL INERTIA (2nd-order damped oscillator):
+         when the glass accelerates right, the water sloshes up the left wall,
+         then surges back to the right wall and oscillates organically!
+    ========================================================================= */
+    const physics = {
+      glassX: 0,           // current glass horizontal sway (UV units, ~ -0.05..+0.05)
+      glassVx: 0,
+      glassTilt: 0,        // current glass tilt angle (radians, ~ -0.11..+0.11)
+      glassVrot: 0,
+      sloshAngle: 0,       // independent water surface slosh angle (-1.4..+1.4)
+      sloshVel: 0,
+      waveEnergy: 0.32,
+      splashTime: 10.0,
+      splashAmp: 0.0,
+    };
+
+    const mouseTarget = { x: 0, y: 0, vx: 0, lastX: 0, active: false, lastMoveTime: 0 };
+    const mouseCurrent = { x: 0, y: 0 };
+
+    window.addEventListener('pointermove', (e) => {
+      const nx = (e.clientX / cw) * 2 - 1;
+      const ny = (e.clientY / ch) * 2 - 1;
+      mouseTarget.vx = Math.max(-3.5, Math.min(3.5, (nx - mouseTarget.lastX) * 42));
+      mouseTarget.lastX = nx;
+      mouseTarget.x = nx;
+      mouseTarget.y = ny;
+      mouseTarget.active = true;
+      mouseTarget.lastMoveTime = performance.now();
+    }, { passive: true });
+
+    function kickFluid(impulse = 1.0, splashStrength = 1.0, nx = 0.66, ny = 0.45) {
+      const dir = (Math.random() > 0.5 ? 1 : -1);
+      physics.sloshVel += dir * 2.6 * impulse;
+      physics.glassVrot += dir * 0.22 * impulse;
+      physics.waveEnergy = Math.min(1.6, physics.waveEnergy + 0.85 * splashStrength);
+      physics.splashTime = 0.0;
+      physics.splashAmp = Math.min(1.5, splashStrength);
+
+      const f = FLAVORS[state.flavor] || FLAVORS.pure;
+      ripples.push({ age: 0, maxAge: 1.45, strength: splashStrength, nx, ny, rgb: f.rgb });
+      bubbles.forEach((b) => { b.boost = Math.min(3.0, b.boost + 1.5 * splashStrength); });
+    }
+
+    function stepFluidPhysics(dt, elapsed, scrollVel) {
+      // 1. Living organic cinematic left-right sway (always alive, silky smooth!)
+      const autoSwayWave = Math.sin(elapsed * 1.15) * 0.55 + Math.sin(elapsed * 2.05) * 0.18;
+      // Blend smoothly with interactive mouse horizontal position (fades back gracefully when mouse idles)
+      const sinceMouse = (performance.now() - mouseTarget.lastMoveTime) / 1000;
+      const mouseInfluence = mouseTarget.active ? Math.max(0.28, 1.0 - Math.max(0, sinceMouse - 2.5) * 0.25) : 0.0;
+
+      // Target rigid glass sway & tilt (left <-> right!)
+      const targetGlassX = autoSwayWave * 0.036 + mouseCurrent.x * 0.052 * mouseInfluence;
+      const targetGlassTilt = autoSwayWave * 0.082 + mouseCurrent.x * 0.105 * mouseInfluence;
+
+      // Spring-damper integration for heavy crystal glass body
+      const prevVx = physics.glassVx;
+      const gxForce = (targetGlassX - physics.glassX) * 26.0 - physics.glassVx * 5.8;
+      physics.glassVx += gxForce * dt;
+      physics.glassX += physics.glassVx * dt;
+      const glassAccelX = (physics.glassVx - prevVx) / Math.max(dt, 0.001);
+
+      const gRotForce = (targetGlassTilt - physics.glassTilt) * 24.0 - physics.glassVrot * 5.4;
+      physics.glassVrot += gRotForce * dt;
+      physics.glassTilt += physics.glassVrot * dt;
+
+      // 2. Coupled 2nd-order Fluid Slosh Oscillator inside the glass!
+      // Gravity keeps water level (+glassTilt climbs right wall when tilted right),
+      // while horizontal acceleration (-glassAccelX) kicks water opposite with true fluid inertia!
+      const mouseKick = -mouseTarget.vx * 0.95;
+      mouseTarget.vx *= Math.exp(-8.5 * dt);
+      const scrollKick = Math.max(-2.6, Math.min(2.6, scrollVel * 1.25));
+
+      const targetEquilibrium = physics.glassTilt * 5.8;
+      const sloshDriving = -glassAccelX * 10.5 + mouseKick + scrollKick + Math.cos(elapsed * 2.15) * 0.45;
+      const sloshStiffness = 17.5; // realistic water slosh frequency (~0.66 Hz for a heavy tumbler)
+      const sloshDamping = 1.85;   // lively damped fluid oscillation left <-> right!
+
+      const sloshAccel = (targetEquilibrium - physics.sloshAngle) * sloshStiffness - physics.sloshVel * sloshDamping + sloshDriving;
+      physics.sloshVel += sloshAccel * dt;
+      physics.sloshAngle += physics.sloshVel * dt;
+      physics.sloshAngle = Math.max(-1.45, Math.min(1.45, physics.sloshAngle));
+
+      // Dynamic capillary wave energy responds to active sloshing speed!
+      const targetEnergy = 0.24 + Math.min(1.1, Math.abs(physics.sloshVel) * 0.28 + Math.abs(physics.sloshAngle) * 0.32 + Math.abs(scrollVel) * 0.25);
+      physics.waveEnergy += (targetEnergy - physics.waveEnergy) * (1 - Math.exp(-4.5 * dt));
+
+      physics.splashTime += dt;
+      physics.splashAmp *= Math.exp(-1.2 * dt);
+    }
+
+    /* =========================================================================
+       5. 2D MICRO-BUBBLES & SPLASH RINGS OVERLAY (SWAY-LOCKED!)
+    ========================================================================= */
+    const ripples = [];
+    const bubbles = Array.from({ length: 58 }, () => ({
+      rx: Math.random(),
+      ry: Math.random(),
+      size: 1.0 + Math.pow(Math.random(), 2.2) * 3.4,
+      speed: 0.04 + Math.random() * 0.085,
+      phase: Math.random() * Math.PI * 2,
+      boost: 0,
+      alpha: 0.16 + Math.random() * 0.38,
+    }));
+
+    function computeCoverRect(imgW, imgH, scale, panX, panY) {
+      const imgAspect = imgW / imgH;
+      const viewAspect = cw / ch;
+      let drawW, drawH;
+      if (viewAspect > imgAspect) {
+        drawW = cw * scale;
+        drawH = (cw / imgAspect) * scale;
+      } else {
+        drawH = ch * scale;
+        drawW = (ch * imgAspect) * scale;
+      }
+      return {
+        dx: (cw - drawW) * 0.5 + panX * cw,
+        dy: (ch - drawH) * 0.5 + panY * ch,
+        drawW,
+        drawH,
+      };
+    }
+
+    // Project a glass-local image UV (ix, iy) through the EXACT SAME rigid sway + tilt transform as the WebGL shader!
+    function projectSwayedPoint(ix, iy, shot, scale, panX, panY, swayMul = 1.0) {
+      const rect = computeCoverRect(shot.w, shot.h, scale, panX, panY);
+      const imgAspect = shot.w / shot.h;
+      const cx = shot.geom[0];
+      const pivotY = shot.geom[3];
+
+      const dxA = (ix - cx) * imgAspect;
+      const dy = iy - pivotY;
+      const tilt = physics.glassTilt * swayMul;
+      const cT = Math.cos(tilt);
+      const sT = Math.sin(tilt);
+      const rxA = dxA * cT - dy * sT;
+      const ry = dxA * sT + dy * cT;
+
+      const finalIx = rxA / imgAspect + cx + physics.glassSwayX * swayMul;
+      const finalIy = ry + pivotY;
+      return {
+        x: rect.dx + finalIx * rect.drawW,
+        y: rect.dy + finalIy * rect.drawH,
+      };
+    }
+
+    /* =========================================================================
+       6. SCROLL TIMELINE, CALLOUTS, FLAVORS, TRACKER & REMINDER TIMER
+    ========================================================================= */
+    const sections = [
+      document.getElementById('sec-hero'),
+      document.getElementById('sec-profile'),
+      document.getElementById('sec-purity'),
+      document.getElementById('sec-dive'),
+      document.getElementById('sec-flavor'),
+      document.getElementById('sec-tracker'),
+    ];
+    const blocks = [0, 1, 2, 3, 4, 5].map((i) => document.getElementById(`block-${i}`));
+    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    const calloutLayer = document.getElementById('callout-layer');
+    const calloutLinesSvg = document.getElementById('callout-lines');
+    const calloutCards = [0, 1, 2].map((i) => document.getElementById(`callout-${i}`));
+
+    const counterGoalEl = document.getElementById('counter-goal');
+    const counterFocusEl = document.getElementById('counter-focus');
+    const counterCycleEl = document.getElementById('counter-cycle');
+
+    let scrollTargetT = 0;
+    let scrollCurrentT = 0;
+    let lastScrollT = 0;
+    let scrollVelocity = 0;
+
+    function computeScrollTimeline() {
+      const scrollY = window.scrollY;
+      for (let i = 0; i < sections.length - 1; i++) {
+        const sTop = sections[i].offsetTop;
+        const nextTop = sections[i + 1].offsetTop;
+        if (scrollY >= sTop && scrollY < nextTop) {
+          return Math.min(sections.length - 1, Math.max(0, i + (scrollY - sTop) / Math.max(1, nextTop - sTop)));
+        }
+      }
+      return scrollY >= sections[sections.length - 1].offsetTop ? sections.length - 1 : 0;
+    }
+
+    window.addEventListener('scroll', () => { scrollTargetT = computeScrollTimeline(); }, { passive: true });
+
+    function smoothstep(e0, e1, x) {
+      const u = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+      return u * u * (3 - 2 * u);
+    }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    // Section 2 Hairline Callout Anchors (dynamically adapted for Kling video frame ~60 OR studio profile!)
+    const profileAnchorsKeyframe = [
+      { ix: 0.655, iy: 0.785, ox: 128, oy: 12, followSlosh: false },
+      { ix: 0.345, iy: 0.358, ox: -110, oy: -28, followSlosh: true },
+      { ix: 0.565, iy: 0.358, ox: 145, oy: -38, followSlosh: true },
+    ];
+    const profileAnchorsKling = [
+      { ix: 0.725, iy: 0.635, ox: 118, oy: -18, followSlosh: false }, // Thick heavy crystal base
+      { ix: 0.265, iy: 0.365, ox: -102, oy: -14, followSlosh: true }, // Pure liquid core + micro-bubbles
+      { ix: 0.625, iy: 0.805, ox: 132, oy: 16, followSlosh: false },  // Shimmering blue floor caustics
+    ];
+
+    function updateProfileCallouts(t, profScale, profPanX, profPanY) {
+      const vis = smoothstep(0.66, 0.92, t) * (1 - smoothstep(1.22, 1.48, t));
+      calloutLayer.style.opacity = vis.toFixed(3);
+      if (vis < 0.02) return;
+
+      const compact = cw <= 960;
+      const f = FLAVORS[state.flavor] || FLAVORS.pure;
+      const usingKling = state.cinemaMode === 'sequence' && sequenceReady;
+      const anchors = usingKling ? profileAnchorsKling : profileAnchorsKeyframe;
+      const refShot = usingKling
+        ? { w: seqImgW, h: seqImgH, geom: [0.5, 0.42, 0.25, 0.72] }
+        : SHOTS.profile;
+      let svgMarkup = '';
+
+      anchors.forEach((a, idx) => {
+        let iy = a.iy;
+        if (a.followSlosh) {
+          const dxNorm = (a.ix - refShot.geom[0]) / refShot.geom[2];
+          iy -= dxNorm * physics.sloshAngle * (usingKling ? 0.035 : 0.125);
+        }
+        const swayMul = usingKling ? 0.22 : 1.0;
+        const pt = projectSwayedPoint(a.ix, iy, refShot, profScale, profPanX, profPanY, swayMul);
+        const sx = pt.x;
+        const sy = pt.y;
+        const ox = compact ? a.ox * 0.45 : a.ox;
+        const oy = compact ? a.oy * 0.55 : a.oy;
+        const midX = sx + ox * 0.45;
+        const endX = Math.min(cw - 24, Math.max(24, sx + ox));
+        const endY = Math.min(ch - 80, Math.max(80, sy + oy));
+
+        const card = calloutCards[idx];
+        card.style.left = `${endX + (idx === 1 ? -10 : 10)}px`;
+        card.style.top = `${endY}px`;
+
+        svgMarkup += `
+          <polyline points="${sx.toFixed(1)},${sy.toFixed(1)} ${midX.toFixed(1)},${endY.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}"
+            fill="none" stroke="rgba(${f.rgb.join(',')}, 0.75)" stroke-width="1.15" />
+          <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="8" fill="rgba(${f.rgb.join(',')}, 0.24)" />
+          <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.4" fill="${f.soft}" filter="url(#glow-accent)" />
+        `;
+      });
+
+      calloutLinesSvg.innerHTML = svgMarkup;
+    }
+
+    // Flavor & Tracker UI Wiring
+    const flavorWeights = {
+      pure: state.flavor === 'pure' ? 1 : 0,
+      lemon: state.flavor === 'lemon' ? 1 : 0,
+      electrolyte: state.flavor === 'electrolyte' ? 1 : 0,
+    };
+
+    function syncRootAccent(flavorKey) {
+      const f = FLAVORS[flavorKey] || FLAVORS.pure;
+      document.documentElement.style.setProperty('--accent', f.hex);
+      document.documentElement.style.setProperty('--accent-soft', f.soft);
+      document.documentElement.style.setProperty('--accent-rgb', f.rgb.join(', '));
+    }
+
+    function applyFlavor(flavorKey, withFX = true) {
+      if (!FLAVORS[flavorKey]) return;
+      state.flavor = flavorKey;
+      persist();
+      syncRootAccent(flavorKey);
+      document.querySelectorAll('.swatch-tile').forEach((tile) => {
+        tile.classList.toggle('active', tile.dataset.flavor === flavorKey);
+      });
+      if (withFX) {
+        kickFluid(1.15, 1.2, 0.668, 0.39);
+        playWaterDrop('splash');
+      }
+    }
+
+    const navStatusBtn = document.getElementById('nav-status-btn');
+    const trackerMlEl = document.getElementById('tracker-ml');
+    const trackerPctEl = document.getElementById('tracker-pct');
+    const trackerBarEl = document.getElementById('tracker-bar');
+    const trackerStatusEl = document.getElementById('tracker-status');
+    const toastPill = document.getElementById('toast-pill');
+    const toastText = document.getElementById('toast-text');
+    const toastQuickAdd = document.getElementById('toast-quick-add');
+    let toastTimer = null;
+
+    function showToast(msg, showBtn = false, duration = 3400) {
+      toastText.textContent = msg;
+      toastQuickAdd.style.display = showBtn ? 'inline-block' : 'none';
+      toastPill.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastPill.classList.remove('show'), duration);
+    }
+
+    function renderHydrationUI() {
+      const pct = Math.min(100, Math.round((state.intakeMl / DAILY_GOAL) * 100));
+      navStatusBtn.textContent = `${state.intakeMl} ml`;
+      trackerMlEl.textContent = state.intakeMl;
+      trackerPctEl.textContent = `%${pct}`;
+      trackerBarEl.style.width = `${pct}%`;
+      if (state.intakeMl === 0) trackerStatusEl.textContent = 'Güne ilk bardak saf suyunla başla.';
+      else if (pct < 40) trackerStatusEl.textContent = 'Güzel bir başlangıç. Ritmini korumaya devam et.';
+      else if (pct < 80) trackerStatusEl.textContent = 'Hedefin yarısını geçtin. Harika bir ritim!';
+      else if (pct < 100) trackerStatusEl.textContent = 'Günlük hedefe çok yaklaştın, son birkaç yudum!';
+      else trackerStatusEl.textContent = 'Tebrikler! Günlük 2500 ml hidrasyon hedefine ulaştın.';
+    }
+
+    function addWater(ml) {
+      state.intakeMl = Math.min(5000, state.intakeMl + ml);
+      persist();
+      renderHydrationUI();
+      kickFluid(ml >= 500 ? 1.65 : 1.25, ml >= 500 ? 1.45 : 1.1, 0.665, 0.40);
+      playWaterDrop('splash');
+      showToast(`+${ml} ml eklendi · ${state.intakeMl} / ${DAILY_GOAL} ml`);
+    }
+
+    document.getElementById('hero-drink-btn').addEventListener('click', () => addWater(250));
+    toastQuickAdd.addEventListener('click', () => addWater(250));
+    document.querySelectorAll('.btn-add-ml').forEach((b) => b.addEventListener('click', () => addWater(Number(b.dataset.add))));
+    document.getElementById('btn-reset-intake').addEventListener('click', () => {
+      state.intakeMl = 0;
+      persist();
+      renderHydrationUI();
+      showToast('Günlük sayaç sıfırlandı');
+    });
+
+    document.querySelectorAll('.swatch-tile').forEach((tile) => {
+      tile.addEventListener('click', () => applyFlavor(tile.dataset.flavor, true));
+    });
+    document.querySelectorAll('[data-select-flavor]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyFlavor(btn.dataset.selectFlavor, true);
+        document.getElementById('sec-flavor').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    navStatusBtn.addEventListener('click', () => document.getElementById('sec-tracker').scrollIntoView({ behavior: 'smooth' }));
+    navLinks.forEach((btn) => btn.addEventListener('click', () => {
+      const el = document.getElementById(btn.dataset.target);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }));
+
+    const navSoundBtn = document.getElementById('nav-sound-toggle');
+    navSoundBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      navSoundBtn.classList.toggle('active', state.soundEnabled);
+      if (state.soundEnabled) playWaterDrop('single');
+    });
+
+    // Countdown Reminder Timer + Notifications
+    const timerDisplay = document.getElementById('timer-display');
+    const timerStatusText = document.getElementById('timer-status-text');
+    const btnTimerToggle = document.getElementById('btn-timer-toggle');
+    const btnTimerReset = document.getElementById('btn-timer-reset');
+    const btnNotifPerm = document.getElementById('btn-notif-perm');
+    const btnSoundTest = document.getElementById('btn-sound-test');
+    const notifStateLabel = document.getElementById('notif-state-label');
+
+    function formatTime(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function updateNotifUI() {
+      if (typeof Notification === 'undefined') {
+        notifStateLabel.textContent = 'Site içi bildirim';
+        btnNotifPerm.textContent = 'Desteksiz';
+        btnNotifPerm.disabled = true;
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        notifStateLabel.textContent = 'Tarayıcı bildirimi aktif';
+        btnNotifPerm.textContent = 'Bildirim ✓';
+        btnNotifPerm.classList.add('granted');
+      } else if (Notification.permission === 'denied') {
+        notifStateLabel.textContent = 'Site içi bildirim aktif';
+        btnNotifPerm.textContent = 'Kapalı';
+      } else {
+        notifStateLabel.textContent = 'İzin bekliyor';
+        btnNotifPerm.textContent = 'Bildirim Aç';
+      }
+    }
+
+    function fireReminder() {
+      playWaterDrop('reminder');
+      kickFluid(1.5, 1.35, 0.665, 0.40);
+      showToast('Su İçme Zamanı! Bir bardak saf su ile tazelen.', true, 8000);
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          new Notification('PURE · Su İçme Zamanı 💧', {
+            body: `Günlük ilerlemen: ${state.intakeMl} / ${DAILY_GOAL} ml. Şimdi 250 ml su iç.`,
+          });
+        } catch {}
+      }
+    }
+
+    function renderTimer() {
+      timerDisplay.textContent = formatTime(state.timerRemaining);
+      btnTimerToggle.textContent = state.timerRunning ? 'Duraklat' : 'Sayacı Başlat';
+      timerStatusText.textContent = state.timerRunning
+        ? 'Aktif döngü çalışıyor — süre bitince su sesiyle hatırlatır'
+        : 'Sonraki su hatırlatması için hazır';
+    }
+
+    btnTimerToggle.addEventListener('click', () => {
+      ensureAudioCtx();
+      if (state.timerRunning) {
+        clearInterval(state.timerIntervalId);
+        state.timerRunning = false;
+      } else {
+        if (state.timerRemaining <= 0) state.timerRemaining = state.timerDuration;
+        state.timerRunning = true;
+        state.timerIntervalId = setInterval(() => {
+          state.timerRemaining -= 1;
+          if (state.timerRemaining <= 0) {
+            fireReminder();
+            state.timerRemaining = state.timerDuration;
+          }
+          renderTimer();
+        }, 1000);
+      }
+      renderTimer();
+    });
+
+    btnTimerReset.addEventListener('click', () => {
+      clearInterval(state.timerIntervalId);
+      state.timerRunning = false;
+      state.timerRemaining = state.timerDuration;
+      renderTimer();
+    });
+
+    document.querySelectorAll('.preset-pill').forEach((p) => {
+      p.addEventListener('click', () => {
+        const s = Number(p.dataset.seconds);
+        state.timerDuration = s;
+        state.timerRemaining = s;
+        document.querySelectorAll('.preset-pill').forEach((x) => x.classList.toggle('active', x === p));
+        renderTimer();
+      });
+    });
+
+    btnNotifPerm.addEventListener('click', async () => {
+      if (typeof Notification === 'undefined') return;
+      try { await Notification.requestPermission(); } catch {}
+      updateNotifUI();
+      if (Notification.permission === 'granted') showToast('Tarayıcı bildirimleri etkinleştirildi');
+    });
+
+    btnSoundTest.addEventListener('click', () => {
+      playWaterDrop('reminder');
+      kickFluid(1.1, 1.0, 0.665, 0.40);
+    });
+
+    renderHydrationUI();
+    applyFlavor(state.flavor, false);
+    renderTimer();
+    updateNotifUI();
+
+    /* =========================================================================
+       7. WEBGL DRAW HELPER & MAIN 60-120 FPS PHYSICS LOOP
+    ========================================================================= */
+    function drawGlShot(shot, alpha, scale, panX, panY, flavorW = [1, 0, 0], shot2 = null, shot3 = null, gradeStrength = 0.0) {
+      if (!shot || alpha <= 0.004) return;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, shot.tex);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, shot2 ? shot2.tex : shot.tex);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, shot3 ? shot3.tex : shot.tex);
+
+      const f = FLAVORS[state.flavor] || FLAVORS.pure;
+      gl.uniform3f(U.uFlavorW, flavorW[0], flavorW[1], flavorW[2]);
+      gl.uniform1f(U.uAlpha, Math.min(1, Math.max(0, alpha)));
+      gl.uniform2f(U.uViewSize, cw, ch);
+      gl.uniform2f(U.uImgSize, shot.w, shot.h);
+      gl.uniform1f(U.uScale, scale);
+      gl.uniform2f(U.uPan, panX, panY);
+      gl.uniform4fv(U.uGeom, shot.geom);
+      gl.uniform4fv(U.uBounds, shot.bounds);
+      gl.uniform1f(U.uGlassSwayX, physics.glassSwayX);
+      gl.uniform1f(U.uGlassTilt, physics.glassTilt);
+      gl.uniform1f(U.uSloshAngle, physics.sloshAngle);
+      gl.uniform1f(U.uSloshVel, physics.sloshVel);
+      gl.uniform1f(U.uWaveEnergy, physics.waveEnergy);
+      gl.uniform1f(U.uSplashTime, physics.splashTime);
+      gl.uniform1f(U.uSplashAmp, physics.splashAmp);
+      gl.uniform3f(U.uAccent, f.rgb[0] / 255, f.rgb[1] / 255, f.rgb[2] / 255);
+      gl.uniform1f(U.uGradeStrength, gradeStrength);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    // Piecewise scroll timeline -> exact Kling 201-frame indices so every section hits the exact beat!
+    // Sec 1 (0): f0 | Sec 2 (1): f58 (heavy base+caustics) | Sec 3 (2): f116 (wave macro)
+    // Sec 4 (3): f140 (bubble cloud) | Sec 5 (4): f178 (returned full glass) | Sec 6 (5): f200 (hero finale)
+    const KLING_STOPS = [0, 58, 116, 140, 178, 200];
+    function mapScrollToKlingFrame(t) {
+      const clamped = Math.min(5, Math.max(0, t));
+      const seg = Math.min(4, Math.floor(clamped));
+      const frac = clamped - seg;
+      return Math.round(lerp(KLING_STOPS[seg], KLING_STOPS[seg + 1], frac));
+    }
+
+    function findNearestReadySeqImage(targetIdx) {
+      if (sequenceImages[targetIdx] && sequenceImages[targetIdx].complete && sequenceImages[targetIdx].naturalWidth) {
+        return targetIdx;
+      }
+      for (let d = 1; d < sequenceCount; d++) {
+        if (targetIdx - d >= 0 && sequenceImages[targetIdx - d]?.complete && sequenceImages[targetIdx - d].naturalWidth) return targetIdx - d;
+        if (targetIdx + d < sequenceCount && sequenceImages[targetIdx + d]?.complete && sequenceImages[targetIdx + d].naturalWidth) return targetIdx + d;
+      }
+      return -1;
+    }
+
+    function draw2DParticles(dt, elapsed, t, activeShot, activeScale, activePanX, activePanY) {
+      fxCtx.clearRect(0, 0, cw, ch);
+      const inUnderwater = smoothstep(2.45, 2.95, t) * (1 - smoothstep(3.38, 3.88, t));
+      const f = FLAVORS[state.flavor] || FLAVORS.pure;
+      const scrollEnergy = Math.min(2.2, Math.abs(scrollVelocity) * 1.4);
+
+      for (let i = 0; i < bubbles.length; i++) {
+        const b = bubbles[i];
+        b.boost *= Math.exp(-2.1 * dt);
+        b.ry -= b.speed * (1 + b.boost + scrollEnergy + Math.abs(physics.sloshVel) * 0.35) * dt;
+        if (b.ry < 0) { b.ry = 1; b.rx = Math.random(); }
+
+        let bx, by, alpha, rad;
+        if (inUnderwater > 0.2) {
+          bx = b.rx * cw + Math.sin(elapsed * 1.5 + b.phase) * 18 + physics.sloshAngle * 20;
+          by = b.ry * ch;
+          alpha = b.alpha * inUnderwater * 0.92;
+          rad = b.size * 1.4;
+        } else if (activeShot && activeShot.bounds[3] === 0) {
+          // Lock rising micro-bubbles inside the swaying, tilting crystal glass!
+          const cx = activeShot.geom[0];
+          const menY = activeShot.geom[1];
+          const innerW = activeShot.geom[2];
+          const botY = activeShot.bounds[1];
+          const localDx = (b.rx - 0.5) * 1.72;
+          const sloshLift = localDx * physics.sloshAngle * 0.10;
+          const ix = cx + localDx * innerW + Math.sin(elapsed * 2.2 + b.phase) * 0.005;
+          const iy = (menY - sloshLift + 0.02) + b.ry * Math.max(0.08, (botY - menY - 0.04));
+          const pt = projectSwayedPoint(ix, iy, activeShot, activeScale, activePanX, activePanY);
+          bx = pt.x;
+          by = pt.y;
+          alpha = b.alpha * Math.sin(b.ry * Math.PI) * (0.48 + b.boost * 0.35);
+          rad = b.size * 0.85;
+        } else {
+          continue;
+        }
+
+        fxCtx.beginPath();
+        fxCtx.arc(bx, by, rad, 0, Math.PI * 2);
+        fxCtx.fillStyle = `rgba(${Math.min(255, f.rgb[0] + 135)}, ${Math.min(255, f.rgb[1] + 95)}, 255, ${alpha.toFixed(3)})`;
+        fxCtx.fill();
+      }
+
+      // Splash shockwaves anchored to the swaying meniscus!
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.age += dt;
+        if (r.age >= r.maxAge) { ripples.splice(i, 1); continue; }
+        const p = r.age / r.maxAge;
+        const ease = 1 - Math.pow(1 - p, 3);
+        const fade = (1 - p) * (1 - p);
+
+        const pt = activeShot && activeShot.bounds[3] === 0
+          ? projectSwayedPoint(activeShot.geom[0], activeShot.geom[1], activeShot, activeScale, activePanX, activePanY)
+          : { x: cw * r.nx, y: ch * r.ny };
+
+        const glowR = (55 + ease * 210) * r.strength;
+        const grad = fxCtx.createRadialGradient(pt.x, pt.y, 4, pt.x, pt.y, glowR);
+        grad.addColorStop(0, `rgba(${r.rgb[0]}, ${r.rgb[1]}, ${r.rgb[2]}, ${(0.34 * fade).toFixed(3)})`);
+        grad.addColorStop(0.5, `rgba(${r.rgb[0]}, ${r.rgb[1]}, ${r.rgb[2]}, ${(0.1 * fade).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        fxCtx.fillStyle = grad;
+        fxCtx.beginPath();
+        fxCtx.arc(pt.x, pt.y, glowR, 0, Math.PI * 2);
+        fxCtx.fill();
+
+        const rx = (22 + ease * 140) * r.strength;
+        const ry = rx * 0.30;
+        fxCtx.save();
+        fxCtx.translate(pt.x, pt.y);
+        fxCtx.rotate(physics.glassTilt - physics.sloshAngle * 0.16);
+        fxCtx.strokeStyle = `rgba(235, 250, 255, ${(0.65 * fade).toFixed(3)})`;
+        fxCtx.lineWidth = 1.9 * (1 - p * 0.65);
+        fxCtx.beginPath();
+        fxCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+    }
+
+    function updateStudioHalo(t, elapsed) {
+      const f = FLAVORS[state.flavor] || FLAVORS.pure;
+      const swayShift = physics.glassX * 100;
+      const pulse = Math.sin(elapsed * 1.4) * 3;
+      let hx = 66 + swayShift, hy = 48, hr = 44, intensity = 0.44;
+      let rgb = f.halo;
+
+      if (t < 0.7) {
+        hx = lerp(66, 50, smoothstep(0.25, 0.7, t)) + swayShift;
+        hr = 46 + pulse;
+        intensity = 0.48;
+      } else if (t < 1.7) {
+        hx = lerp(54, 32, smoothstep(1.2, 1.7, t)) + swayShift;
+        hy = 52;
+        hr = 42 + pulse;
+        intensity = 0.36;
+      } else if (t < 2.65) {
+        hx = 32 + swayShift * 0.5;
+        hy = 46;
+        hr = 48 + pulse;
+        intensity = 0.42;
+      } else if (t < 3.65) {
+        hx = 48 + swayShift * 0.4;
+        hy = 44;
+        hr = 62 + pulse;
+        intensity = 0.62;
+        rgb = [0, 122, 255];
+      } else {
+        hx = 67 + swayShift;
+        hy = 48;
+        hr = 48 + pulse;
+        intensity = 0.50;
+      }
+
+      studioHalo.style.background = `
+        radial-gradient(ellipse ${hr}% ${hr * 1.15}% at ${hx.toFixed(1)}% ${hy}%,
+          rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${intensity.toFixed(3)}) 0%,
+          rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(intensity * 0.32).toFixed(3)}) 42%,
+          rgba(0, 0, 0, 0) 76%)
+      `;
+    }
+
+    let currentWordmarkMode = 'hydrate';
+    function updateWordmark(t, entranceEase) {
+      const heroVis = Math.max(0, 1 - t * 1.45) * entranceEase;
+      const finaleVis = smoothstep(4.32, 4.88, t);
+
+      if (finaleVis > heroVis) {
+        if (currentWordmarkMode !== 'pure') {
+          currentWordmarkMode = 'pure';
+          wmLeft.textContent = 'PU';
+          wmRight.textContent = 'RE';
+        }
+        const scale = lerp(1.16, 1.0, finaleVis);
+        bgWordmarkLayer.style.opacity = (finaleVis * 0.96).toFixed(3);
+        bgWordmarkLayer.style.transform = `translate3d(${(-physics.glassX * 260).toFixed(1)}px, ${(-mouseCurrent.y * 10).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      } else {
+        if (currentWordmarkMode !== 'hydrate') {
+          currentWordmarkMode = 'hydrate';
+          wmLeft.textContent = 'HYD';
+          wmRight.textContent = 'RATE';
+        }
+        const scale = lerp(1.14, 1.0, entranceEase) + t * 0.14;
+        bgWordmarkLayer.style.opacity = (heroVis * 0.96).toFixed(3);
+        bgWordmarkLayer.style.transform = `translate3d(${(-physics.glassX * 260).toFixed(1)}px, ${(t * -95 - mouseCurrent.y * 10).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      }
+    }
+
+    function updateKineticTypography(t) {
+      counterGoalEl.textContent = Math.round(smoothstep(0.42, 1.02, t) * 2500);
+      counterFocusEl.textContent = Math.round(smoothstep(1.42, 2.02, t) * 100);
+      counterCycleEl.textContent = Math.round(smoothstep(2.45, 3.05, t) * 60);
+
+      blocks.forEach((el, idx) => {
+        if (!el) return;
+        const dist = t - idx;
+        const vis = 1 - smoothstep(0.45, 0.92, Math.abs(dist));
+        const yOff = Math.max(-36, Math.min(36, -dist * 46));
+        el.style.opacity = (idx === 0 && t < 0.1) ? '1' : vis.toFixed(3);
+        el.style.transform = `translate3d(0, ${yOff.toFixed(1)}px, 0)`;
+      });
+    }
+
+    let lastTime = performance.now();
+    let heroEntrance = 0;
+    let lastVideoTime = -1;
+
+    function render(now) {
+      requestAnimationFrame(render);
+      const dt = Math.min((now - lastTime) / 1000, 0.045);
+      lastTime = now;
+      const elapsed = now / 1000;
+
+      heroEntrance = Math.min(1, heroEntrance + dt * 0.95);
+      const entranceEase = 1 - Math.pow(1 - heroEntrance, 3.4);
+
+      const scrollLerp = 1 - Math.exp(-6.6 * dt);
+      scrollCurrentT += (scrollTargetT - scrollCurrentT) * scrollLerp;
+      scrollVelocity = (scrollCurrentT - lastScrollT) / Math.max(dt, 0.001);
+      lastScrollT = scrollCurrentT;
+      const t = scrollCurrentT;
+      const normProgress = Math.min(1, Math.max(0, t / 5));
+
+      const mLerp = 1 - Math.exp(-5.5 * dt);
+      mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * mLerp;
+      mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * mLerp;
+
+      const fLerp = 1 - Math.exp(-5.8 * dt);
+      flavorWeights.pure += ((state.flavor === 'pure' ? 1 : 0) - flavorWeights.pure) * fLerp;
+      flavorWeights.lemon += ((state.flavor === 'lemon' ? 1 : 0) - flavorWeights.lemon) * fLerp;
+      flavorWeights.electrolyte += ((state.flavor === 'electrolyte' ? 1 : 0) - flavorWeights.electrolyte) * fLerp;
+
+      // Step real coupled rigid-glass + fluid-slosh physics!
+      stepFluidPhysics(dt, elapsed, scrollVelocity);
+      // Mirror property name for GL uniform binding
+      physics.glassSwayX = physics.glassX;
+
+      const activeIdx = Math.round(Math.min(5, Math.max(0, t)));
+      navLinks.forEach((btn, idx) => btn.classList.toggle('active', idx === activeIdx));
+
+      updateStudioHalo(t, elapsed);
+      updateWordmark(t, entranceEase);
+      updateKineticTypography(t);
+
+      // Zoom-plunge flare between Sec 3 -> Sec 4
+      const flarePeak = smoothstep(2.38, 2.74, t) * (1 - smoothstep(2.76, 3.16, t));
+      plungeFlare.style.opacity = (flarePeak * 0.85).toFixed(3);
+      plungeFlare.style.transform = `scale(${(0.8 + flarePeak * 0.65).toFixed(3)})`;
+
+      // Clear WebGL studio framebuffer to pitch black
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(U.uTime, elapsed);
+
+      const py = -mouseCurrent.y * 0.012;
+      let activeShot = SHOTS.hero;
+      let activeScale = 1.03;
+      let activePanX = 0;
+      let activePanY = py;
+      let profScale = 1.06;
+      let profPanX = cw > 960 ? 0.06 : 0;
+      let profPanY = py;
+
+      if (state.cinemaMode === 'sequence' && sequenceReady) {
+        // APPLE-STYLE 201-FRAME KLING CINEMA SEQUENCE WITH LIVE SWAY, SLOSH & REAL-TIME FLAVOR GRADING!
+        const targetIdx = mapScrollToKlingFrame(t);
+        const readyIdx = findNearestReadySeqImage(targetIdx);
+        if (readyIdx >= 0 && readyIdx !== lastUploadedSeqIdx) {
+          gl.bindTexture(gl.TEXTURE_2D, seqTex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sequenceImages[readyIdx]);
+          lastUploadedSeqIdx = readyIdx;
+        }
+
+        const isDesktop = cw > 960;
+        // Shift centered Kling glass smoothly to the right on Hero (Sec 1) & Flavor/Tracker (Sec 5-6)
+        // so bold Turkish copy & tracker sit cleanly over pure pitch-black on the left!
+        const rightBiasHero = isDesktop ? (1 - smoothstep(0.18, 0.82, t)) * 0.15 : 0;
+        const rightBiasEnd = isDesktop ? smoothstep(3.45, 4.05, t) * 0.16 : 0;
+        const leftBiasMid = isDesktop ? smoothstep(1.55, 2.15, t) * (1 - smoothstep(3.15, 3.65, t)) * -0.10 : 0;
+        const seqPanX = rightBiasHero + rightBiasEnd + leftBiasMid;
+
+        // Full sway on full-glass shots (Hero & Sec 5-6), gentler sway on extreme macro shots (Sec 2-4)
+        const swayWeight = Math.max(
+          0.22,
+          (1 - smoothstep(0.35, 0.95, t)) * 0.92 + smoothstep(3.55, 4.15, t) * 0.95
+        );
+        const seqScale = lerp(1.16, 1.03, entranceEase) + (t > 1.7 && t < 3.3 ? 0.05 : 0);
+
+        // In Section 5 (Flavor Customizer), if user picked Lemon Detox or Electrolyte Ice,
+        // seamlessly crossfade to the photorealistic floating lemon / ice-cube glass shot with full fluid slosh!
+        const inFlavorCustom = smoothstep(3.55, 3.98, t);
+        const nonPureW = (flavorWeights.lemon + flavorWeights.electrolyte) * inFlavorCustom;
+        const klingAlpha = entranceEase * (1 - nonPureW);
+        const gradeStrength = (1 - flavorWeights.pure) * 0.85;
+
+        const klingShot = {
+          tex: seqTex,
+          w: seqImgW,
+          h: seqImgH,
+          geom: [0.50, 0.37, 0.145, 0.82],
+          bounds: [swayWeight, 0.78, 0.18, 3],
+        };
+
+        if (klingAlpha > 0.005) {
+          drawGlShot(klingShot, klingAlpha, seqScale, seqPanX, py, [1, 0, 0], null, null, gradeStrength);
+        }
+
+        if (nonPureW > 0.005) {
+          const lf = t - 4.0;
+          const fs = lerp(1.09, 1.02, smoothstep(0.0, 1.0, lf));
+          const fx = lerp(0, 0.015, smoothstep(0.0, 1.0, lf));
+          drawGlShot(
+            SHOTS.flavorLemon,
+            nonPureW,
+            fs,
+            fx,
+            py,
+            [flavorWeights.lemon / Math.max(0.001, flavorWeights.lemon + flavorWeights.electrolyte), flavorWeights.electrolyte / Math.max(0.001, flavorWeights.lemon + flavorWeights.electrolyte), 0],
+            SHOTS.flavorIce,
+            null,
+            0.0
+          );
+        }
+
+        profScale = seqScale;
+        profPanX = seqPanX;
+        profPanY = py;
+        activeShot = { w: seqImgW, h: seqImgH, geom: [0.50, 0.37, 0.145, 0.82], bounds: [0.16, 0.75, 0.17, 0] };
+        activeScale = seqScale;
+        activePanX = seqPanX;
+        activePanY = py;
+      } else if (state.cinemaMode === 'video' && videoReady && scrubVideo.duration) {
+        const targetTime = normProgress * Math.max(0.01, scrubVideo.duration - 0.04);
+        if (Math.abs(targetTime - lastVideoTime) > 0.008 && !scrubVideo.seeking) {
+          scrubVideo.currentTime = targetTime;
+          lastVideoTime = targetTime;
+        }
+        gl.bindTexture(gl.TEXTURE_2D, videoTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scrubVideo);
+        const vidShot = { tex: videoTex, w: scrubVideo.videoWidth || 1920, h: scrubVideo.videoHeight || 1080, geom: [0.5, 0.4, 0.2, 0.85], bounds: [0.1, 0.8, 0.25, 3] };
+        drawGlShot(vidShot, 1.0, 1.04, 0, py);
+      } else {
+        const wHero = (1 - smoothstep(0.32, 0.90, t)) * entranceEase;
+        const wProfile = smoothstep(0.34, 0.90, t) * (1 - smoothstep(1.30, 1.88, t));
+        const wSurface = smoothstep(1.32, 1.88, t) * (1 - smoothstep(2.42, 2.92, t));
+        const wUnderwater = smoothstep(2.45, 2.94, t) * (1 - smoothstep(3.40, 3.92, t));
+        const wFlavorAndFinale = smoothstep(3.40, 3.94, t);
+
+        if (wHero > 0.005) {
+          const hs = lerp(1.25, 1.03, entranceEase) + t * 0.22;
+          const hx = -t * 0.035;
+          const hy = lerp(0.04, 0, entranceEase) + py;
+          drawGlShot(SHOTS.hero, wHero, hs, hx, hy);
+          if (wHero >= 0.4) { activeShot = SHOTS.hero; activeScale = hs; activePanX = hx; activePanY = hy; }
+        }
+
+        if (wProfile > 0.005) {
+          const lp = t - 1.0;
+          profScale = 1.05 + lp * 0.16;
+          profPanX = cw > 960 ? 0.06 : 0;
+          profPanY = py * 0.85;
+          drawGlShot(SHOTS.profile, wProfile, profScale, profPanX, profPanY);
+          if (wProfile >= 0.4) { activeShot = SHOTS.profile; activeScale = profScale; activePanX = profPanX; activePanY = profPanY; }
+        }
+
+        if (wSurface > 0.005) {
+          const ls = t - 2.0;
+          const ss = 1.06 + ls * 0.14 + Math.max(0, ls - 0.12) * 0.68;
+          const sx = -ls * 0.025;
+          drawGlShot(SHOTS.surface, wSurface, ss, sx, py);
+          if (wSurface >= 0.4) { activeShot = SHOTS.surface; activeScale = ss; activePanX = sx; activePanY = py; }
+        }
+
+        if (wUnderwater > 0.005) {
+          const lu = t - 3.0;
+          const us = 1.24 - lu * 0.15;
+          const uy = -lu * 0.045 + py * 1.2;
+          drawGlShot(SHOTS.underwater, wUnderwater, us, 0, uy);
+          if (wUnderwater >= 0.4) { activeShot = SHOTS.underwater; activeScale = us; activePanX = 0; activePanY = uy; }
+        }
+
+        if (wFlavorAndFinale > 0.005) {
+          const lf = t - 4.0;
+          const fs = lerp(1.09, 1.02, smoothstep(0.0, 1.0, lf));
+          const fx = lerp(0, 0.015, smoothstep(0.0, 1.0, lf));
+          drawGlShot(
+            SHOTS.flavorPure,
+            wFlavorAndFinale,
+            fs,
+            fx,
+            py,
+            [flavorWeights.pure, flavorWeights.lemon, flavorWeights.electrolyte],
+            SHOTS.flavorLemon,
+            SHOTS.flavorIce
+          );
+          if (wFlavorAndFinale >= 0.4) { activeShot = SHOTS.flavorPure; activeScale = fs; activePanX = fx; activePanY = py; }
+        }
+      }
+
+      updateProfileCallouts(t, profScale, profPanX, profPanY);
+      draw2DParticles(dt, elapsed, t, activeShot, activeScale, activePanX, activePanY);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvases();
+      scrollTargetT = computeScrollTimeline();
+    });
+
+    scrollTargetT = computeScrollTimeline();
+    scrollCurrentT = scrollTargetT;
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

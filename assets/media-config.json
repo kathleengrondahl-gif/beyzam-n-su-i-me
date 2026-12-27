@@ -1,0 +1,11 @@
+{
+  "mode": "sequence",
+  "sequence": {
+    "count": 201,
+    "pad": 4,
+    "pattern": "assets/frames/frame_{index}.webp"
+  },
+  "video": {
+    "src": "assets/video/hf_20261227_121750_5c4bc3df-daa1-4f70-b4c7-4291fc977cf0.mp4"
+  }
+}
